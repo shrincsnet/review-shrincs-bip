@@ -239,7 +239,7 @@ class ShrincsError:
 
 @dataclass(frozen=True)
 class InvalidFxmssStructure(ShrincsError):
-  """The FXMSS structure specifies an unknown shape or a balanced depth above BXMSS_MAX_DEPTH."""
+  """The FXMSS tree has an unknown shape, zero depth, or a balanced depth above BXMSS_MAX_DEPTH."""
 
 @dataclass(frozen=True)
 class WotsCGrindExhausted(ShrincsError):
