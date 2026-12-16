@@ -146,6 +146,17 @@ Consider a state counter merkle tree like this:
 Instead of sending `Z[0] = H([0, 0, 0, ...])` and `Z[1] = H(Z[0] + Z[0])` in full over the wire, the host can simply send pointers `0` and `1`.
 The hardware wallet can either recompute `Z[0]` and `Z[1]` on the fly with two hash invocations, or pull them from a cache.
 
+#### Hardening Against an Untrusted Host
+
+The host is untrusted, so the device must not let the host choose anything that decides which counter is being opened.
+If the host could steer the proof to a different leaf or slot, it could make the device accept (and then re-commit) the counter of a different key, which could lead to one-time key reuse.
+Implementations must therefore follow these rules:
+
+- **Fixed tree height.** The tree height and packing rate are constants of the device. The device must reject any proof whose length differs from the expected height.
+- **Path derived from the key index.** The device must compute, from the signing key's index alone, the left/right branch bit at every level and the offset of the counter inside its packet. These values must never be taken from the host's message.
+- **Domain separation.** Leaf hashes and internal-node hashes must use distinct tags, for example `H(0x00 || packet)` for a leaf and `H(0x01 || left || right)` for an internal node. The same applies to the zero-state roots: `Z[0]` is a leaf hash and each `Z[i]` for `i > 0` is an internal-node hash.
+- **Sparse pointers must match the level.** When the host sends a pointer `i` in place of a full hash, the device must reject it unless `i` equals the level it is currently processing.
+
 ### Redundancy
 
 The best state storage medium is not one, but a combination of multiple storage media providing redundancy.
@@ -160,6 +171,9 @@ If the two media disagree on the current state (e.g. if the hardware wallet is l
 
 Note that when signing, the wallet must successfully commit the updated state into *all* storage media before creating the signature (see [Store-then-Sign](#store-then-sign)).
 
+The wallet must commit the update to its local rollback-resistant medium *first*, and only then send the authenticated update to untrusted remote replicas.
+Otherwise a remote replica could collect a valid tag for counter `c + 1` from an update that was later aborted, while the local medium still holds `c`.
+
 #### Remote Media
 
 When replicating state to storage media outside the signer's direct control (e.g. a cloud server; a host laptop), this opens up several risks:
@@ -170,8 +184,11 @@ When replicating state to storage media outside the signer's direct control (e.g
 
 To mitigate these risks, the signer should use an authenticated encryption scheme[^authenc] to hide, sign, and authenticate the state uploaded to such a medium.
 
+Every tag must be bound to the key it belongs to: include the full 48-byte SHRINCS public key in the associated data (AEAD) or the MAC input, or derive a separate MAC key per SHRINCS key.
+Without this, a hostile replica could take an authentic counter or exhaustion record from one key and present it as the state of another.
 
-With a fully authenticated $n$-redundancy state storage setup, as long as at least one storage medium remains secure, even an adversary who can control $n-1$ state storage media cannot cause a SHRINCS signer to use the wrong state - neither too high nor too low.
+
+With a fully authenticated $n$-redundancy state storage setup (with every tag bound to its key and updates committed locally before being sent to remote replicas, as described above), as long as at least one storage medium remains secure, even an adversary who can control $n-1$ state storage media cannot cause a SHRINCS signer to use the wrong state - neither too high nor too low.
 When there is no authenticated record of exhaustion, the signer uses the highest _authentic_ counter across all $n$ redundant media. The signer authorizes a new counter only if the previous counter was authentic.
 
 ### Fresh Addresses
@@ -195,6 +212,11 @@ Even an approach as simple as passing the state counters through the [GZip algor
 
 More elegant compression algorithms can be optimized specifically to compress UXMSS state counters, and this format could be standardized across wallets.
 
+When compressed state is stored on remote media, compute the authentication tag over the *compressed* bytes exactly as stored, and verify it before decompressing anything.
+Reject unauthenticated input without decompressing it.
+Also enforce a hard limit while streaming the decompression: stop and fail as soon as the output would exceed the expected size of the counter table.
+Otherwise an attacker with write access to the medium could plant a small crafted GZip stream that expands enormously in memory.
+
 ## Footnotes
 
-[^authenc]: If hiding is not a required property, a symmetric signature (e.g. HMAC) suffices to authenticate the state.
+[^authenc]: If hiding is not a required property, a symmetric signature (e.g. HMAC) suffices to authenticate the state. Either way, the tag must cover the full SHRINCS public key (or use a per-key derived key), and if the state is compressed the tag must cover the compressed bytes.
