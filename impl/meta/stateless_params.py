@@ -119,12 +119,18 @@ class StatelessParameterSet:
   log_w: int # WOTS_TW_CHAIN_BITS
   qs: int    # Signature budget
   tsec: int  # Security level
+  indicator_bytes: int = 1   # SHRINCS indicator byte in the signature (0 for standalone SLH-DSA)
+  extra_ctx_bytes: int = 16  # SHRINCS complementary root mixed into the message context (0 for standalone SLH-DSA)
 
   def __post_init__(self):
     if self.h <= 0 or self.d <= 0:
       raise ValueError("h and d must be positive")
     if self.h % self.d != 0:
       raise ValueError("d must divide h")
+    if self.a < 1 or self.k < 1 or self.qs < 1 or self.tsec < 1:
+      raise ValueError("a, k, qs and tsec must be at least 1")
+    if self.log_w < 1 or self.log_w > SHRINCS_SECURITY_BITS:
+      raise ValueError(f"log_w must be between 1 and {SHRINCS_SECURITY_BITS}")
 
   def sigma(self):
     return compute_sigma(2**self.h, self.a, self.k, self.qs, self.tsec)
@@ -193,10 +199,10 @@ class StatelessParameterSet:
     hypertree_sig_size = self.d * xmss_sig_size
     fors_sig_size = 16 * self.k * (self.a + 1)
     sphx_sig_size = 16 + fors_sig_size + hypertree_sig_size
-    sl_sig_size = 1 + sphx_sig_size # indicator byte
+    sl_sig_size = self.indicator_bytes + sphx_sig_size
 
-    # 2 bytes SLH-DSA context, 16 byte complementary root, 32 byte actual message.
-    ctx_msg_size = 2 + 16 + 32
+    # 2 bytes SLH-DSA context, optional complementary root, 32 byte actual message.
+    ctx_msg_size = 2 + self.extra_ctx_bytes + 32
 
     sign_avg = round(
       + sha256_compressions(16 + 16 + 16 + ctx_msg_size)     # H_msg_sl inner
@@ -281,11 +287,12 @@ def donelimit(tsec):
   return 1 - sigmalimit(tsec) / Decimal(2**20)
 
 def compute_sigma_bhk19(leaves, a, k, sigs, tsec):
-  sigma = 0
-  done = qhitprob(leaves, sigs, 0)
-  for r in range(1, sigs):
-    t = qhitprob(leaves, sigs, r)
-    sigma += t * forgeryprob(a, r, k)
-    done += t
-    if done >= donelimit(tsec): break
-  return sigma
+  with localcontext(sigma_context):
+    sigma = Decimal(0)
+    done = qhitprob(leaves, sigs, 0)
+    for r in range(1, sigs + 1):
+      t = qhitprob(leaves, sigs, r)
+      sigma += t * forgeryprob(a, r, k)
+      done += t
+      if done >= donelimit(tsec): break
+    return sigma

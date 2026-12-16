@@ -22,10 +22,13 @@ STATELESS = StatelessParameterSet(
 # performance metrics templated into the specification.
 STATEFUL = StatefulParameterSet(WOTS_C_CHAIN_BITS)
 
-SLH_DSA_SHA2_128s = StatelessParameterSet(h=63, d=7, a=12, k=14, log_w=4, qs=2**64, tsec=128)
+SLH_DSA_SHA2_128s = StatelessParameterSet(
+  h=63, d=7, a=12, k=14, log_w=4, qs=2**64, tsec=128,
+  indicator_bytes=0, extra_ctx_bytes=0,
+)
 
-# For reference. Subtract 1 for the indicator byte.
-SLH_DSA_128S_SIGNATURE_SIZE = SLH_DSA_SHA2_128s.signature_size() - 1
+# For reference.
+SLH_DSA_128S_SIGNATURE_SIZE = SLH_DSA_SHA2_128s.signature_size()
 
 # Signature/key size ratios.
 SHRINCS_MIN_KEY_PLUS_SIG_SIZE = SHRINCS_SF_SIGNATURE_SIZE_MIN + 48
@@ -68,7 +71,8 @@ STATEFUL_VERIFY_COMPRESSIONS_MAX = STATEFUL.verify_compressions_max()
 # depth = 1 yields the smallest signature with highest verify cost density.
 STATEFUL_VERIFY_COMPRESSIONS_PER_BYTE_MAX = STATEFUL.verify_compressions_per_byte(1)
 
-# Comparison of worst-case stateful vs stateless signing performance.
+# Ratio of worst-case stateless over stateful verification cost, measured in
+# SHA256 compressions.
 STATEFUL_VERIFY_SPEED_RATIO = round(STATELESS_VERIFY_COMPRESSIONS_MAX / STATEFUL_VERIFY_COMPRESSIONS_MAX, 2)
 
 # SHA256 compressions needed to sign with the SHRINCS stateless component.
