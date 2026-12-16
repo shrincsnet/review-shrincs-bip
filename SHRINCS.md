@@ -266,7 +266,8 @@ Applications that want to hedge against state reuse, implementation flaws, or ot
 
 The SHRINCS instance specified here targets NIST security category 1 to match BIP340's approximately 128-bit classical security level.[^bip340-security]
 
-The instance of SHRINCS specified here uses 16-byte outputs for its tweakable hash functions and pseudorandom functions, matching the output length used by the SHA2 category 1 parameter sets in FIPS-205.[^slhdsa][^why128]
+The instance of SHRINCS specified here uses 16-byte outputs for the functions in the Tweakable Hash Functions and Pseudorandom Functions sections, matching the output length used by the SHA2 category 1 parameter sets in FIPS-205.[^slhdsa][^why128]
+The message-digest functions `H_msg_sl` and `H_msg_sf` are not covered by this statement: they intentionally return 32 bytes.
 
 ### Why SHA-256 and not some newer hash function?
 
