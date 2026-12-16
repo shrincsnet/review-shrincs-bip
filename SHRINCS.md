@@ -318,6 +318,12 @@ Implementations that cannot safely manage state can still generate valid SHRINCS
 If a key pair's state counter is lost, corrupted, or otherwise uncertain, an implementation MUST refuse stateful signing.
 The stateless component allows the implementation to do so while always maintaining the ability to sign with that key pair.
 
+Stateful signers on hardware where computation faults are possible should also verify every signature before releasing it.
+Checking that the leaf named in the signature matches the stored counter is not enough on its own.
+A single fault that changes the leaf position after the message digest is computed can make the signer produce a signature with a different real leaf's one-time key.
+The signature still names the original leaf, so the counter check passes, but verification rejects it.
+Releasing such a signature would mean that other leaf has signed twice.
+
 Signers may provably disable the stateful component by setting `sf_root` to a transparent public constant, such as `zeros(16)`.
 
 ### Why does the stateful path use "flexible" XMSS?
@@ -335,6 +341,9 @@ Balanced and unbalanced XMSS tree shapes have completely different usage profile
 
 SHRINCS verifiers should therefore support either shape, so that the more-efficient stateful component can satisfy the needs of as many users as possible.
 After all, verifiers need not care about exactly how many signatures a keypair can produce - They need only validate that a signature is authentic against its public key.
+
+One exception applies to the unbalanced tree depth that a signature discloses: at depth 255, the signature at counter 254 uses a leaf at height 0, which only occurs at depth 255, so it also reveals the exact depth and that exactly one stateful signature remains.
+Before that signature, an observer can only conclude that the depth is somewhere between counter + 1 and 255.
 
 The naive way to support both balanced/unbalanced shapes would be to publish or commit a flag into each SHRINCS public key that identifies whether the stateful component uses balanced or unbalanced XMSS, and then react appropriately to that flag in the verifier.
 
