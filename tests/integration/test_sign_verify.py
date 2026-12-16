@@ -7,7 +7,7 @@ from unittest.mock import patch
 from impl import meta
 from impl.shrincs import (
   BXMSS_MAX_DEPTH, Err, FXMSS_HEIGHT, FXMSS_SHAPE_BALANCED, FXMSS_SHAPE_UNBALANCED,
-  InvalidFxmssStructure, Result,
+  ContextTooLong, InvalidFxmssStructure, Result,
   SHRINCS_SL_SIGNATURE_SIZE, WotsCGrindExhausted, shrincs_keygen,
   shrincs_pubkey_from_seckey, shrincs_sign, shrincs_sf_leaf_select, shrincs_verify,
   wots_c_grind_to_constant_sum, wots_c_map_digest,
@@ -380,6 +380,25 @@ class ContextBindingTest(unittest.TestCase):
   def test_stateless_signature_is_bound_to_context(self):
     self.assert_context_binding(None)
 
+  def test_context_length_boundary(self):
+    keypair = shrincs_keygen(SEED2, bytes([FXMSS_SHAPE_UNBALANCED, 3]))
+    assert not isinstance(keypair, Err), keypair
+    sk, pk = keypair
+    ctx = bytes(range(255))
+    too_long = ctx + b"\xff"
+
+    for state_ctr, next_ctr in ((0, 1), (None, None)):
+      with self.subTest(state_ctr=state_ctr):
+        sig = shrincs_sign(MESSAGE, ctx, sk, state_ctr, None)
+        assert not isinstance(sig, Err), sig
+        self.assertEqual(sig[0] == FXMSS_HEIGHT, state_ctr is None)
+        self.assertTrue(shrincs_verify(MESSAGE, sig, ctx, pk))
+        self.assertEqual(
+          shrincs_sign(MESSAGE, too_long, sk, next_ctr, None),
+          Err(ContextTooLong()),
+        )
+        self.assertFalse(shrincs_verify(MESSAGE, sig, too_long, pk))
+
 
 class TamperRejectionTest(unittest.TestCase):
   sk: bytes
@@ -419,6 +438,14 @@ class TamperRejectionTest(unittest.TestCase):
           self.assertFalse(
             shrincs_verify(MESSAGE, sig, b"", flip_bit(self.pk, index))
           )
+
+  def test_pubkey_length_boundary(self):
+    self.assertEqual(len(self.pk), 48)
+    for kind, sig in self.signatures():
+      with self.subTest(kind=kind):
+        self.assertTrue(shrincs_verify(MESSAGE, sig, b"", self.pk))
+        self.assertFalse(shrincs_verify(MESSAGE, sig, b"", self.pk[:-1]))
+        self.assertFalse(shrincs_verify(MESSAGE, sig, b"", self.pk + b"\x00"))
 
   def test_tampered_message_rejected(self):
     for kind, sig in self.signatures():
