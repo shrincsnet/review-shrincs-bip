@@ -45,6 +45,7 @@ Of course, fault injection attacks on the state storage medium must still be mit
 The signer must never create a signature until it is confident the state storage cannot be rolled back.
 
 If using multiple storage media (see [Redundancy](#redundancy)) then the wallet must commit the state update to all configured storage media before creating the signature.
+If any required medium is unavailable (e.g. a disconnected hardware wallet or TPM), the wallet must refuse to sign statefully rather than skip that medium, because a later rollback of the skipped medium could cause silent reuse of a leaf.
 
 ### Offloading
 
@@ -124,7 +125,11 @@ This reduces the height of the merkle tree from $log_2(n)$ to $log_2(n / p)$ for
 [3, 1, 6, ...]     [1, 0, 2, ...]       [9, 0, 3, ...]     [2, 5, 5, ...]
 ```
 
-As an example, if we have a packing rate of $p = 32$ counters per leaf, a wallet with $2^{32}$ keys would have state proofs consisting of 27 hashes (plus the counter packet).
+Each counter cell in a packet is exactly eight bytes (a big-endian 64-bit integer), matching the 64-bit leaf index used in [the reference implementation](../impl/shrincs.py), so that every FXMSS shape, including BXMSS trees deeper than 8, fits in a cell.
+Cells must never wrap around: at the last representable counter (the final leaf of the tree), the wallet must commit the record of exhaustion before creating that final signature, and afterwards must refuse stateful signing and use the stateless path.
+A wallet that uses narrower cells must cap its signatures per key below the cell's range and treat the cap as exhaustion; it must not silently widen cells later, since that changes the bytes hashed into every affected leaf.
+
+As an example, if we have a packing rate of $p = 32$ counters per leaf, each packet is 256 bytes, and a wallet with $2^{32}$ keys would have state proofs consisting of 27 hashes (plus the 256-byte counter packet).
 
 #### Sparse State Trees
 
@@ -179,9 +184,11 @@ When there is no authenticated record of exhaustion, the signer uses the highest
 **The easiest way for a wallet to avoid state reuse is to avoid address reuse.**
 
 If a consumer wallet only receives one UTXO per address and uses a unique SHRINCS key per address, then state reuse is only possible when double-signing the same transaction, or replacing an unconfirmed transaction using RBF.
-Once that UTXO is spent and confirmed, if no other UTXOs are ever received on that address, the wallet may never need to use that SHRINCS key pair again.
+Once that UTXO is spent and confirmed, the wallet will usually not need to use that SHRINCS key pair again.
 This lowers the risk of state reuse happening in the first place, because the number of times a wallet ever signs with a given key pair remains low.
-If state is reused for a key pair which holds and receives no UTXOs, this likely has no meaningful economic consequence to the user.
+Even so, wallets must still prevent counter reuse on retired keys after confirmation.
+A wallet cannot prevent anyone from later sending funds to an address it has already published, and two signatures on distinct messages under the same counter let an observer forge stateful spends of any such future deposit, even if the wallet itself only signs statelessly from then on.
+A short chain reorganization can also reopen a UTXO that was spent with few confirmations.
 
 This also has a benefit for wallet performance. If a wallet can safely assume an address will only be used a few times, the program can get away with much shallower FXMSS trees, and can store much smaller state counters too.
 For example, if a wallet imposes an artificial limit of 4 stateful signatures per keypair, it only needs to generate 4 WOTS+C leaves per key, and only needs to store 2 bits of state per key.
