@@ -68,7 +68,7 @@ STATEFUL_VERIFY_COMPRESSIONS_MAX = STATEFUL.verify_compressions_max()
 # depth = 1 yields the smallest signature with highest verify cost density.
 STATEFUL_VERIFY_COMPRESSIONS_PER_BYTE_MAX = STATEFUL.verify_compressions_per_byte(1)
 
-# Comparison of worst-case stateful vs stateless signing performance.
+# Ratio of worst-case stateless to stateful verification costs.
 STATEFUL_VERIFY_SPEED_RATIO = round(STATELESS_VERIFY_COMPRESSIONS_MAX / STATEFUL_VERIFY_COMPRESSIONS_MAX, 2)
 
 # SHA256 compressions needed to sign with the SHRINCS stateless component.
