@@ -30,6 +30,8 @@ KEYGEN_TEST_VEC_INPUTS = [
   KeygenVectorInput(seed=b"uxmss-6", balanced=False, depth=6),
   KeygenVectorInput(seed=b"uxmss-8", balanced=False, depth=8),
   KeygenVectorInput(seed=b"uxmss-255", balanced=False, depth=255),
+  # Reproduce the distinct depth-6 key used by the signing examples.
+  KeygenVectorInput(seed=b"uxmss2", balanced=False, depth=6),
 ]
 
 def generate_keygen_vectors() -> None:
