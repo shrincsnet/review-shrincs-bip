@@ -578,6 +578,9 @@ def PRF_msg_sl(sk_prf: Bytes[16], opt_rand: Bytes[16], M: Bytes[:2**61 - 1 - 64 
   or a 16-byte random value sampled from a secure RNG (the "hedged variant" of SLH-DSA, which increases
   resistance to side-channel attacks).
   """
+  if len(opt_rand) != 16:
+    raise ValueError("opt_rand must be exactly 16 bytes")
+
   return hmac_sha256(key=sk_prf, message=opt_rand + M)[:16]
 
 def PRF_msg_sf(
