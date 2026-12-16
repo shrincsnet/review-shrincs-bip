@@ -32,7 +32,7 @@ KEYGEN_TEST_VEC_INPUTS = [
   KeygenVectorInput(seed=b"uxmss-255", balanced=False, depth=255),
 ]
 
-def generate_keygen_vectors() -> None:
+def generate_keygen_vectors(directory: str = 'vectors') -> None:
   rows = []
   for inp in KEYGEN_TEST_VEC_INPUTS:
     structure = bytes([shrincs.FXMSS_SHAPE_BALANCED, inp.depth]) if inp.balanced else \
@@ -45,7 +45,7 @@ def generate_keygen_vectors() -> None:
     row = [derived[:48], structure, seckey, pubkey]
     rows.append([hexlify(x).decode() for x in row])
 
-  vec_path = path.join('vectors', 'keygen.csv')
+  vec_path = path.join(directory, 'keygen.csv')
   with open(vec_path, 'w', encoding='utf-8', newline='') as fh:
     w = csv.writer(fh)
     w.writerow(['seed', 'structure', 'seckey', 'pubkey'])
@@ -166,7 +166,7 @@ SIGNATURES_VALID_TEST_VEC_INPUTS = [
   ),
 ]
 
-def generate_signatures_valid_test_vectors() -> None:
+def generate_signatures_valid_test_vectors(directory: str = 'vectors') -> None:
   rows = []
   for fixture_number, inp in enumerate(SIGNATURES_VALID_TEST_VEC_INPUTS, start=1):
     signature = shrincs.shrincs_sign(
@@ -193,17 +193,17 @@ def generate_signatures_valid_test_vectors() -> None:
       hexlify(signature).decode(),
     ])
 
-  vec_path = path.join('vectors', 'signatures_valid.csv')
+  vec_path = path.join(directory, 'signatures_valid.csv')
   with open(vec_path, 'w', encoding='utf-8', newline='') as fh:
     w = csv.writer(fh)
     w.writerow(['seckey', 'pubkey', 'message', 'ctx', 'opt_rand', 'state_ctr', 'signature'])
     w.writerows(rows)
   write_file_fingerprint(vec_path)
 
-def generate_test_vectors():
-  os.makedirs('vectors', exist_ok=True)
-  generate_keygen_vectors()
-  generate_signatures_valid_test_vectors()
+def generate_test_vectors(directory: str = 'vectors') -> None:
+  os.makedirs(directory, exist_ok=True)
+  generate_keygen_vectors(directory)
+  generate_signatures_valid_test_vectors(directory)
 
 if __name__ == "__main__":
   generate_test_vectors()

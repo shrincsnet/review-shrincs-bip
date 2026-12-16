@@ -3,9 +3,9 @@ MYPY         ?= mypy
 MYPY_TARGETS ?= impl tests
 ARGS         ?=
 
-.PHONY: all test unit integration fuzz lint template vectors clean bip-shrincs
+.PHONY: all test unit integration fuzz lint template vectors check-vectors clean bip-shrincs
 
-all: test lint template vectors bip-shrincs
+all: test lint template check-vectors bip-shrincs
 
 test:
 	$(PYTHON) -m unittest discover -s tests -t . $(ARGS)
@@ -24,6 +24,9 @@ lint:
 
 template:
 	$(PYTHON) -m tools.pydoc_insert
+
+check-vectors:
+	$(PYTHON) -m tools.check_vectors
 
 vectors:
 	$(PYTHON) -m tools.gen_test_vectors
