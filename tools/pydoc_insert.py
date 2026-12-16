@@ -82,6 +82,19 @@ class SpecFunction:
 
     #  The signature, then the body with any docstring elided.
     body_start = node.body[0]
+    # Dropping a docstring or wrapper body also drops any part of the
+    # signature on its first line, even the end of a multiline header.
+    if self.docstring is not None or name in library_wrappers:
+      # AST column offsets count UTF-8 bytes.
+      line = shrincs_code_lines[body_start.lineno - 1].encode('utf-8')
+      if line[:body_start.col_offset].strip():
+        raise RuntimeError(f'{name} line {body_start.lineno} needs a newline after the signature')
+
+    # A second statement on the last docstring line would be lost too.
+    if (self.docstring is not None and name not in library_wrappers
+        and len(node.body) > 1 and node.body[1].lineno == body_start.end_lineno):
+      raise RuntimeError(f'{name} line {body_start.end_lineno} needs a newline after the docstring')
+
     starts_at = start_line(node)
     body_from = body_start.end_lineno if self.docstring is not None else body_start.lineno - 1
 
