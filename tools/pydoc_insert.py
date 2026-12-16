@@ -101,10 +101,26 @@ class SpecFunction:
       self.codestring = '\n'.join(signature + shrincs_code_lines[body_from : ends_at])
 
 
-regex_doc_start = r"^<!-- DOC START (\w+) -->\W*$"
-regex_const = r"<!-- CONST START (\w+) -->\S*<!-- CONST END (\w+) -->"
-address_types_start = '<!-- ADDRESS TYPES START -->\n'
-address_types_end = '<!-- ADDRESS TYPES END -->\n'
+regex_doc_start = re.compile(r"<!-- DOC START (\w+) -->")
+regex_const = re.compile(r"<!-- CONST START (\w+) -->.*?<!-- CONST END \1 -->")
+block_prefixes = ('<!-- DOC ', '<!-- ADDRESS TYPES ')
+
+
+def closing_line(lines: list[str], start: int, expected: str) -> int:
+  # A missing end marker must not consume a subsequent generated block.
+  for i in range(start + 1, len(lines)):
+    marker = lines[i].rstrip()
+    if marker == expected:
+      return i
+    if marker.lstrip().startswith(block_prefixes):
+      break
+  raise RuntimeError(f'expected {expected} for block starting on line {start + 1}')
+
+
+def substitute_constant(match: re.Match[str]) -> str:
+  name = match[1]
+  return f'<!-- CONST START {name} -->{getattr(meta, name)}<!-- CONST END {name} -->'
+
 
 if __name__ == "__main__":
   parser = ArgumentParser(description="SHRINCS.md templating script.")
@@ -119,18 +135,16 @@ if __name__ == "__main__":
   with open('SHRINCS.new.md', 'w', encoding='utf-8', newline='\n') as out:
     i = 0
     while i < len(markdown_lines):
-      doc_start_match = re.match(regex_doc_start, markdown_lines[i])
-      const_start_match = re.search(regex_const, markdown_lines[i])
-      if markdown_lines[i] == address_types_start:
+      line = markdown_lines[i]
+      marker = line.rstrip()
+      doc_start_match = regex_doc_start.fullmatch(marker)
+      if marker == '<!-- ADDRESS TYPES START -->':
         out.write(markdown_lines[i])
         out.write('```py\n')
         out.write(address_types_code())
         out.write('```\n')
 
-        while markdown_lines[i] != address_types_end:
-          i += 1
-          if i >= len(markdown_lines):
-            raise RuntimeError('failed to find closing ADDRESS TYPES comment')
+        i = closing_line(markdown_lines, i, '<!-- ADDRESS TYPES END -->')
         out.write(markdown_lines[i])
 
       elif doc_start_match:
@@ -144,25 +158,18 @@ if __name__ == "__main__":
         out.write(spec_function.codestring + '\n')
         out.write("```" + '\n')
 
-        while True:
-          if re.match(r"^<!-- DOC END %s -->$" % definition_name, markdown_lines[i]):
-            out.write(markdown_lines[i])
-            break
-          i += 1
-          if i >= len(markdown_lines):
-            raise RuntimeError("failed to find closing <!-- DOC END %s --> comment" % definition_name)
+        i = closing_line(markdown_lines, i, f'<!-- DOC END {definition_name} -->')
+        out.write(markdown_lines[i])
 
-      elif const_start_match:
-        line = markdown_lines[i]
-        for match in re.finditer(regex_const, markdown_lines[i]):
-          matched_string = match.group(0)
-          const_identifier = match.group(1)
-          if match.group(2) != const_identifier:
-            raise RuntimeError(f'failed to find CONST END for {const_identifier}')
-          const_value = meta.__getattribute__(const_identifier)
-          substitution = f"<!-- CONST START {const_identifier} -->{const_value}<!-- CONST END {const_identifier} -->"
-          line = line.replace(matched_string, substitution)
-        out.write(line)
+      elif marker.lstrip().startswith(block_prefixes):
+        raise RuntimeError(f'unexpected or indented template marker on line {i + 1}')
+
+      elif '<!-- CONST ' in line:
+        updated, pairs = regex_const.subn(substitute_constant, line)
+        # Each inline pair must account for exactly two markers on this line.
+        if line.count('<!-- CONST ') != 2 * pairs:
+          raise RuntimeError(f'invalid CONST markers on line {i + 1}')
+        out.write(updated)
 
       else:
         out.write(markdown_lines[i])
