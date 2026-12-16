@@ -8,7 +8,7 @@ Many of the principles and techniques we use here extend to other use-cases wher
 ## Problems
 
 As a reminder, SHRINCS has a stateful signing component which uses FXMSS.
-Each SHRINCS key must track an accompanying *state counter* that is the number of signatures previously issued by that key.
+For each key using the stateful path, the *state counter* identifies the next slot to reserve.
 The counter or a record of exhaustion is stored in a persistent, durable, rollback-resistant and tamper-proof storage medium.
 The cryptographic interface of SHRINCS signer detailed in [the reference implementation](../impl/shrincs.py) does not provide any concrete state storage or management solution.
 This complexity is instead offloaded to the caller, which in the case of Bitcoin, would be wallet and SDK developers.
@@ -35,7 +35,13 @@ It is possible to combine multiple unsafe state storage media into a cohesive re
 
 ### Store-then-Sign
 
+The SHRINCS specification prohibits concurrent signing (see *On Managing State*).
+For example, if two requests arrive for the same key, the wallet finishes processing the first before reading the counter for the second.
+
 Wallets must update state and ensure the change is committed into durable storage *before* invoking SHRINCS' cryptographic signing code.
+If the wallet cannot commit the update, it must abort signing or switch to the stateless path.
+Once the update is committed, the slot is spent even if the wallet crashes before returning a signature.
+If this was the last usable slot, subsequent signatures use the stateless path.
 
 If the signer creates the signature *before* committing the state update, even if the signer doesn't release the signature outright the signature could still be leaked locally through side-channels or shared memory access.
 
