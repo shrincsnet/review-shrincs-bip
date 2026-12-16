@@ -16,7 +16,8 @@ This complexity is instead offloaded to the caller, which in the case of Bitcoin
 The consequences of state misuse are severe: Sign two different messages with the same key and state counter, and an adversary who observed both signatures gains the ability to forge.
 
 State management also creates engineering challenges for low-memory or high-volume signers: If we have a signer who generates `n` SHRINCS keys, it seems like at bare minimum a naive signer must store `n` bits of state - one bit per key to indicate whether the key has been used.
-For full utility with UXMSS the signer would more likely want to store at least `n` *bytes* of state, with a 1-byte counter per keypair.
+For a key with `N` usable slots, a single fixed-width field needs to distinguish `N` possible next counters and one exhausted state.
+At UXMSS depth 255, using all 256 slots requires 9 bits per key for these 257 states, or a 1-byte counter with a separate durable record of exhaustion.
 
 Thankfully there are many defensive engineering measures stateful signers can take to reduce the risks and complexities of managing state.
 
@@ -124,7 +125,8 @@ This reduces the height of the merkle tree from $log_2(n)$ to $log_2(n / p)$ for
 [3, 1, 6, ...]     [1, 0, 2, ...]       [9, 0, 3, ...]     [2, 5, 5, ...]
 ```
 
-As an example, if we have a packing rate of $p = 32$ counters per leaf, a wallet with $2^{32}$ keys would have state proofs consisting of 27 hashes (plus the counter packet).
+For example, suppose the wallet limits each key to 255 usable slots and reserves the last value of a 1-byte counter for exhaustion.
+A 32-byte packet then holds $p = 32$ counters, so a wallet with $2^{32}$ keys has state proofs consisting of 27 hashes plus the counter packet.
 
 #### Sparse State Trees
 
@@ -184,7 +186,8 @@ This lowers the risk of state reuse happening in the first place, because the nu
 If state is reused for a key pair which holds and receives no UTXOs, this likely has no meaningful economic consequence to the user.
 
 This also has a benefit for wallet performance. If a wallet can safely assume an address will only be used a few times, the program can get away with much shallower FXMSS trees, and can store much smaller state counters too.
-For example, if a wallet imposes an artificial limit of 4 stateful signatures per keypair, it only needs to generate 4 WOTS+C leaves per key, and only needs to store 2 bits of state per key.
+For example, a wallet that limits each keypair to 4 stateful signatures needs only 4 WOTS+C leaves per key.
+A single field needs 3 bits to represent counters 0 through 3 and the exhausted state.
 
 ### Compression
 
