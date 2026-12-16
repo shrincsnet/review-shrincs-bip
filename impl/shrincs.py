@@ -642,7 +642,8 @@ def wots_tw_chain_iter(
 
   Corresponds to SLH-DSA Algorithm 5[^slhdsa].
   """
-  assert start <= stop < 2**WOTS_TW_CHAIN_BITS
+  if not (0 <= start <= stop < 2**WOTS_TW_CHAIN_BITS):
+    raise ValueError('WOTS-TW chain bounds must satisfy 0 <= start <= stop < 2**WOTS_TW_CHAIN_BITS')
 
   for j in range(start, stop):
     node = F(pk_seed, WotsTwHash(layer, tree_address, keypair_index, chain_index, j), node)
@@ -677,7 +678,8 @@ def wots_c_chain_iter(
 
   This function is only used in the stateful path, and by both the signer and the verifier.
   """
-  assert start <= stop < 2**WOTS_C_CHAIN_BITS
+  if not (0 <= start <= stop < 2**WOTS_C_CHAIN_BITS):
+    raise ValueError('WOTS+C chain bounds must satisfy 0 <= start <= stop < 2**WOTS_C_CHAIN_BITS')
 
   for j in range(start, stop):
     node = F(pk_seed, WotsCHash(node_height, node_index, chain_index, j), node)
