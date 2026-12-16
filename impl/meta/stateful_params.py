@@ -1,3 +1,4 @@
+from fractions import Fraction
 from math import log2
 from dataclasses import dataclass
 
@@ -88,9 +89,17 @@ class StatefulParameterSet:
     """The probability that WOTS+C grinding fails after a certain number of grinding attempts."""
     return self.target_sum_fail_probability_log2(self.constant_sum(), tries)
 
+  def expected_grinding_attempts_exact(self) -> Fraction:
+    """
+    Exact expected number of WOTS+C grinding attempts per accepted message:
+    2**SHRINCS_SECURITY_BITS divided by the number of valid messages.
+    """
+    n_valid = self.count_target_sum_messages(self.constant_sum())
+    return Fraction(2 ** SHRINCS_SECURITY_BITS, n_valid)
+
   def expected_grinding_attempts(self) -> float:
     """Expected number of WOTS+C grinding attempts per accepted message."""
-    return 1 / (1 - 2**self.grind_fail_probability_log2(1))
+    return float(self.expected_grinding_attempts_exact())
 
   def signature_size(self, depth: int) -> int:
     """
@@ -132,11 +141,11 @@ class StatefulParameterSet:
       + sha256_compressions(16 + 16 + 32 + 9)      # H_msg_sf outer
       + sha256_compressions(16 + 9 + ctx_msg_size) # PRF_msg_sf HMAC inner
       + sha256_compressions(32)                    # PRF_msg_sf HMAC outer
-      + self.expected_grinding_attempts()          # grinding
+      + self.expected_grinding_attempts_exact()    # grinding
       + self.constant_sum()                        # WOTS+C checksum chains
       + self.chain_count()                         # WOTS+C message chains
       + depth * self.wots_keygen_cost()            # regenerating other leaves
-      + depth * (depth - 1) / (2 * (depth + 1))    # merkle nodes (averaged over all leaves)
+      + Fraction(depth * (depth - 1), 2 * (depth + 1))  # merkle nodes (averaged over all leaves)
     )
 
   def bxmss_sign_compressions(self, depth: int) -> int:
@@ -152,7 +161,7 @@ class StatefulParameterSet:
       + sha256_compressions(16 + 16 + 32 + 9)      # H_msg_sf outer
       + sha256_compressions(16 + 9 + ctx_msg_size) # PRF_msg_sf HMAC inner
       + sha256_compressions(32)                    # PRF_msg_sf HMAC outer
-      + self.expected_grinding_attempts()          # grinding
+      + self.expected_grinding_attempts_exact()    # grinding
       + self.constant_sum()                        # WOTS+C checksum chains
       + self.chain_count()                         # WOTS+C message chains
       + (2**depth - 1) * self.wots_keygen_cost()   # regenerating other leaves
