@@ -173,6 +173,13 @@ To improve stateful signing performance further at the cost of memory, one can c
 Caching reduces the fraction of the FXMSS tree which the signer must regenerate on each signing attempt, which is by far the greatest computational cost in stateful signing.
 Caching can therefore result in very significant (orders of magnitude) speedups, depending on the stateful tree structure.
 
+Caching is a performance tool and not a practical defense against computation faults in the stateless component.
+Caching intermediate roots so they can be compared on a second computation would need roughly 2 GB for the layer 1 roots, roughly 1 TB for the layer 0 roots, and roughly 512 TB for `fors_pubkey`, which is not feasible.
+Running the same code path twice does not detect deterministic faults, because both runs produce the same wrong value.
+Hypertree pruning also concentrates signing visits on fewer trees, so a fault in a frequently visited node is more likely to recur.
+Signers SHOULD instead run full verification of every produced signature, against the public key, before releasing it.
+This check covers all intermediate values including `fors_pubkey`, and it also catches a skipped WOTS+C constant-sum comparison, since the resulting signature fails verification.
+
 The stateless component also admits a small speedup if an implementation can [cache the top-level XMSS tree](https://conduition.io/code/fast-slh-dsa/#XMSS-Tree-Caching).
 One can also improve stateless SHRINCS signing performance at the cost of stateless signature budget, using hypertree pruning[^pruning].
 
