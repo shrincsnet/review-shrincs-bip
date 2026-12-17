@@ -320,6 +320,10 @@ The stateless component allows the implementation to do so while always maintain
 
 Signers may provably disable the stateful component by setting `sf_root` to a transparent public constant, such as `zeros(16)`.
 
+A key whose `tree_depth` is zero has no stateful signing budget, but it keeps its stateless signing path.
+A conforming signer MUST therefore accept `tree_depth == 0` when `state_ctr` is `None` and go straight to stateless signing.
+A conforming signer MUST reject a non-`None` `state_ctr` for a key whose `tree_depth` is zero.
+
 ### Why does the stateful path use "flexible" XMSS?
 
 SHRINCS uses FXMSS in its stateful component, which supports binary merkle trees of (almost) arbitrary structure.
