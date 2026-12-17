@@ -318,6 +318,12 @@ Implementations that cannot safely manage state can still generate valid SHRINCS
 If a key pair's state counter is lost, corrupted, or otherwise uncertain, an implementation MUST refuse stateful signing.
 The stateless component allows the implementation to do so while always maintaining the ability to sign with that key pair.
 
+A signer that works on PSBTs MUST look for an existing valid SHRINCS signature for the input before it reserves a state counter.
+This lookup MUST cover the proprietary key entries of both the CHECKSIGMUX schema and the P2MR schema, not only the schema of the script type the signer is currently handling.
+If a valid signature for the same key and message is already present under either schema, the signer MUST NOT reserve a counter and MUST NOT create another signature.
+For example, a P2MR signer that receives a PSBT in which a valid signature for its key is stored under the CHECKSIGMUX schema leaves its counter unchanged and creates no new signature.
+Skipping this check would spend a one-time leaf on a signature that is not needed.
+
 Signers may provably disable the stateful component by setting `sf_root` to a transparent public constant, such as `zeros(16)`.
 
 ### Why does the stateful path use "flexible" XMSS?
