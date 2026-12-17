@@ -235,7 +235,9 @@ Using the SLH-DSA algorithms defined in FIPS-205 allows an SLH-DSA implementatio
 The stateless component also benefits from analysis of these algorithms conducted during the development and standardization of SLH-DSA.
 
 This choice comes at the cost of larger signatures.
-For the same 2<sup>40</sup> signature budget, using SPHINCS+C[^sphincs+c] or replacing FORS with PORS+FP[^porsfp] could produce stateless signatures approximately 15% smaller than those specified here.
+For the same 2<sup>40</sup> signature budget, using SPHINCS+C[^sphincs+c] or replacing FORS with PORS+FP[^porsfp] could produce somewhat smaller stateless signatures than those specified here.
+At the parameters specified here, removing the WOTS checksum chains and one few-time tree, which is what these mechanisms do, would save about 464 bytes, or roughly 8% of the 5,777-byte signature.
+The reductions of about 20% reported in the cited papers are measured against larger baselines than the signature specified here (for example 7,856 bytes against 6,304 bytes), and they rely on re-optimized parameters, including a Winternitz parameter of 128, which multiplies chain work about fivefold and conflicts with the verification-cost constraint used to choose the parameters in this document.
 
 The ability to reuse SLH-DSA implementations and draw on its existing security analysis justifies this size trade-off.
 
