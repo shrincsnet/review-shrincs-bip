@@ -1203,7 +1203,25 @@ def hypertree_verify(
 
 #  FXMSS algorithms
 
-def fxmss_node(
+_FXMSS_NODE_SIGNATURE = None
+
+def fxmss_node(*args, **kwargs):
+  """
+  Entry-checked front end for the FXMSS node computation. Requires a nonzero
+  `tree_depth`: a depth-zero tree has no leaf that any verifier can accept.
+  All arguments are forwarded unchanged to the underlying implementation.
+  """
+  global _FXMSS_NODE_SIGNATURE
+  if _FXMSS_NODE_SIGNATURE is None:
+    import inspect
+    _FXMSS_NODE_SIGNATURE = inspect.signature(_fxmss_node_impl)
+  bound = _FXMSS_NODE_SIGNATURE.bind(*args, **kwargs)
+  tree_depth = bound.arguments.get("tree_depth")
+  assert tree_depth is None or tree_depth > 0
+
+  return _fxmss_node_impl(*args, **kwargs)
+
+def _fxmss_node_impl(
     sk_seed: Bytes[16],
     node_index: UInt64,
     node_height: UInt8,
