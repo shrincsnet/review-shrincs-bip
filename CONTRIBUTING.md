@@ -10,6 +10,7 @@ We have a few simple rules to keep things organized and running smoothly:
   - In conversation we can come to consensus on the best design.
   - Small bugfixes or typo corrections are welcome any time and can be submitted without prior check-in.
 - Specification changes should be checked for typos and grammatical errors.
+- Every change that alters the specification, the reference code or the test vectors must add an entry to the changelog in `SHRINCS.md`, and the maintainers review that entry in the PR. A change that fixes a security issue must say so explicitly in its entry rather than describing it only as a clarification or a vector update, and should use at least a patch version bump.
 - Code changes should be checked for type consistency with `make lint`, and validated against the tests in [`tests`](./tests) with `make test`.
 - Ensure `make template` is run before any commit. It synchronizes the code in [`impl`](./impl) with the spec in `SHRINCS.md`. See [the README](./README.md#templating) for more info.
 
