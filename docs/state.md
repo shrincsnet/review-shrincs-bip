@@ -183,6 +183,8 @@ Once that UTXO is spent and confirmed, if no other UTXOs are ever received on th
 This lowers the risk of state reuse happening in the first place, because the number of times a wallet ever signs with a given key pair remains low.
 If state is reused for a key pair which holds and receives no UTXOs, this likely has no meaningful economic consequence to the user.
 
+Note that avoiding address reuse also limits signature replay. Verification only checks the signed message, the context and the public key. A withheld stateful signature is therefore not tied to one specific UTXO: if a later UTXO locked to the same key yields an identical sighash and context, that signature verifies for it too. Wallets should not assume a withheld signature "fits no other transaction". To mitigate, use a fresh key per address and prefer sighash modes that commit to the specific outpoint being spent.
+
 This also has a benefit for wallet performance. If a wallet can safely assume an address will only be used a few times, the program can get away with much shallower FXMSS trees, and can store much smaller state counters too.
 For example, if a wallet imposes an artificial limit of 4 stateful signatures per keypair, it only needs to generate 4 WOTS+C leaves per key, and only needs to store 2 bits of state per key.
 
