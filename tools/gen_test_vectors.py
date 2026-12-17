@@ -145,6 +145,7 @@ SIGNATURES_VALID_TEST_VEC_INPUTS = [
       b"00ff" +
       b"3f9abe47a311611b9c19528571e21f23"
     ),
+    # Written to the CSV as a decimal integer (sixty-four), not hex.
     state_ctr=64,
     opt_rand=None
   ),
@@ -161,6 +162,7 @@ SIGNATURES_VALID_TEST_VEC_INPUTS = [
       b"00ff" +
       b"3f9abe47a311611b9c19528571e21f23"
     ),
+    # Written to the CSV as a decimal integer (two hundred fifty-four), not hex.
     state_ctr=254,
     opt_rand=None
   ),
@@ -183,6 +185,15 @@ def generate_signatures_valid_test_vectors() -> None:
     if not shrincs.shrincs_verify(inp.message, signature, inp.ctx, pubkey):
       raise ValueError(f'verification failed for signature vector {fixture_number}')
 
+    # Column encodings for signatures_valid.csv:
+    #   seckey, pubkey, message, ctx, opt_rand, signature:
+    #       lowercase hexadecimal byte strings (an empty cell is an empty
+    #       string for message/ctx, and "not supplied" for opt_rand).
+    #   state_ctr:
+    #       a DECIMAL integer, not hex (64 means sixty-four, not 100).
+    #       An empty cell means stateless signing.
+    # Do not change these encodings without also updating consumers and
+    # the published .fp fingerprint.
     rows.append([
       hexlify(inp.seckey).decode(),
       hexlify(pubkey).decode(),
