@@ -254,6 +254,10 @@ This specification does not define a dedicated hybrid signature scheme for the f
 - **Limited additional benefit.** Strong unforgeability does not appear to provide an additional property required for Bitcoin transaction authorization.
   Producing a different valid signature for an already signed transaction neither authorizes a different transaction nor changes its transaction identifier, because witness data is excluded from the transaction identifier.
   For a hybrid of BIP340 and SHRINCS, Bird-of-Prey-2 could reduce the combined signature size by 32 bytes relative to concatenation.[^bop-delving]
+  This argument covers the transaction identifier only. It does not cover the witness transaction identifier (`wtxid`, BIP-339) or witness weight.
+  If the classical key is compromised, which is the case a hybrid is meant to survive, an attacker who holds that key can produce many different valid BIP340 signatures for the same transaction while the SHRINCS signature stays valid and the `txid` stays the same. Each variant has a different `wtxid`.
+  In a concatenation hybrid, the attacker can also replace a 64-byte `SIGHASH_DEFAULT` BIP340 signature with a valid 65-byte `SIGHASH_ALL` signature. This adds 1 weight unit per signature, which can matter for transactions close to a weight or fee-rate limit, such as TRUC transactions or transactions paying close to the minimum relay fee.
+  Where `wtxid` stability or tight weight bounds matter, a hybrid should either chain the signatures sequentially, so that the SHRINCS signature commits to the classical signature, or forbid non-default sighash encodings for the classical component.
 - **Complexity.** A Bird-of-Prey-2 combiner for BIP340 and SHRINCS would require modified BIP340 signing and verification algorithms rather than treating BIP340 as a black box.
   It would also require showing that SHRINCS satisfies the requirements imposed on the post-quantum component by the Bird-of-Prey-2 security proof.[^bop]
 - **Cryptographic assumptions.** The SHRINCS instance specified here is hash-based and uses SHA-256, which BIP340 already relies on for security.
