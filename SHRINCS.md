@@ -95,6 +95,9 @@ The hash functions are instantiated with SHA-256, as in the FIPS-205 parameter s
 The algorithms specified below, `slh_dsa_sign` and `slh_dsa_verify`, match the FIPS-205 algorithms `slh_sign` (Algorithm 22) and `slh_verify` (Algorithm 24), except that in this document `slh_dsa_sign` receives optional additional randomness from its caller rather than generating it internally as in FIPS-205 (Algorithm 22).
 An SLH-DSA implementation that supports custom parameter sets can therefore be used for the stateless component of SHRINCS, with a thin wrapper to produce SHRINCS signatures.
 
+The stateless SLH-DSA key that is sliced out of a SHRINCS key belongs to that SHRINCS key and MUST NOT be used by any other signer.
+The stateless path adds no marker of its own to the signed data, so a plain SLH-DSA signature made elsewhere with the same key and context on a message starting with `sf_root` would be a valid SHRINCS signature on the rest of that message.
+
 This document respecifies these algorithms in full, rather than referring to FIPS-205, in order to present both components of SHRINCS in one consistent notation.
 The exact correspondence between parameters common between this document and FIPS-205 is given in [the section on stateless parameters](#stateless-parameters).
 
@@ -267,6 +270,10 @@ Applications that want to hedge against state reuse, implementation flaws, or ot
 The SHRINCS instance specified here targets NIST security category 1 to match BIP340's approximately 128-bit classical security level.[^bip340-security]
 
 The instance of SHRINCS specified here uses 16-byte outputs for its tweakable hash functions and pseudorandom functions, matching the output length used by the SHA2 category 1 parameter sets in FIPS-205.[^slhdsa][^why128]
+
+The argument that forgery does not rely on preventing collisions holds only while the randomizer `R` is unpredictable.
+If `sk_prf` is exposed, or if `R` is computed by anything other than `PRF_msg_sf` and `PRF_msg_sl`, an attacker can forge stateful signatures with about 2<sup>68</sup> work.
+`sk_prf` therefore needs the same protection as `sk_seed`.
 
 ### Why SHA-256 and not some newer hash function?
 
