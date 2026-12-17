@@ -94,6 +94,8 @@ The hash functions are instantiated with SHA-256, as in the FIPS-205 parameter s
 
 The algorithms specified below, `slh_dsa_sign` and `slh_dsa_verify`, match the FIPS-205 algorithms `slh_sign` (Algorithm 22) and `slh_verify` (Algorithm 24), except that in this document `slh_dsa_sign` receives optional additional randomness from its caller rather than generating it internally as in FIPS-205 (Algorithm 22).
 An SLH-DSA implementation that supports custom parameter sets can therefore be used for the stateless component of SHRINCS, with a thin wrapper to produce SHRINCS signatures.
+SPHINCS+ implementations, by contrast, are not drop-in compatible with the stateless component, even when configured with matching parameters, because FIPS-205 differs from SPHINCS+ beyond parameter choices.
+Reuse therefore requires an SLH-DSA implementation with custom parameter support, plus the wrapper that handles the context, the leading indicator byte and the composite 48-byte public key format.
 
 This document respecifies these algorithms in full, rather than referring to FIPS-205, in order to present both components of SHRINCS in one consistent notation.
 The exact correspondence between parameters common between this document and FIPS-205 is given in [the section on stateless parameters](#stateless-parameters).
