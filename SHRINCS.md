@@ -316,6 +316,9 @@ Reusing a state counter value under the same key pair can enable anyone who obse
 Implementations can prevent such reuse by enforcing the invariants specified in [On Managing State](#on-managing-state).
 Implementations that cannot safely manage state can still generate valid SHRINCS key pairs and sign using the stateless component.
 If a key pair's state counter is lost, corrupted, or otherwise uncertain, an implementation MUST refuse stateful signing.
+The same applies to the rest of the stored secret key. Before every stateful signature, a signer MUST either recompute `sf_root` and the tree structure (shape and depth) from the stored seeds and compare the results with the stored values and the public key, or verify the finished signature against the public key before releasing it. A key that fails either check MUST NOT be used for stateful signing. Without such a check, a corrupted `sf_root` or depth byte can cause the signer to derive chain values for a different leaf or tree. Those values are secrets of a one-time key, and publishing them can enable forgeries if that key is later used again.
+Signers MUST NOT use the same `(sk_seed, pk_seed)` pair for FXMSS keys of different depth. If they did, a corrupted depth byte in one key could make it sign with the secrets of a leaf that belongs to the other key.
+After repairing a corrupted key, a signer MUST NOT reuse any counter or leaf that a signature computed from the corrupted key may have used, even if that signature was never released, because the one-time key behind that counter may already have been partially revealed.
 The stateless component allows the implementation to do so while always maintaining the ability to sign with that key pair.
 
 Signers may provably disable the stateful component by setting `sf_root` to a transparent public constant, such as `zeros(16)`.
