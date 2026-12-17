@@ -26,23 +26,28 @@ class KeygenVectorInput:
 KEYGEN_TEST_VEC_INPUTS = [
   KeygenVectorInput(seed=b"bxmss-5", balanced=True, depth=5),
   KeygenVectorInput(seed=b"bxmss-8", balanced=True, depth=8),
+  KeygenVectorInput(seed=b"bxmss-9", balanced=True, depth=9),
   KeygenVectorInput(seed=b"uxmss-5", balanced=False, depth=5),
   KeygenVectorInput(seed=b"uxmss-6", balanced=False, depth=6),
   KeygenVectorInput(seed=b"uxmss-8", balanced=False, depth=8),
   KeygenVectorInput(seed=b"uxmss-255", balanced=False, depth=255),
 ]
 
+def derive_keygen_vector(inp: KeygenVectorInput):
+  """Returns (seed, structure, seckey, pubkey) for a keygen vector input."""
+  structure = bytes([shrincs.FXMSS_SHAPE_BALANCED, inp.depth]) if inp.balanced else \
+              bytes([shrincs.FXMSS_SHAPE_UNBALANCED, inp.depth])
+  derived = shrincs.sha256(inp.seed + b"1") + shrincs.sha256(inp.seed + b"2")
+  keypair = shrincs.shrincs_keygen(derived[:48], structure)
+  if isinstance(keypair, shrincs.Err):
+    raise ValueError(f'key generation rejected tree structure {structure.hex()}: {keypair.error!r}')
+  seckey, pubkey = keypair
+  return derived[:48], structure, seckey, pubkey
+
 def generate_keygen_vectors() -> None:
   rows = []
   for inp in KEYGEN_TEST_VEC_INPUTS:
-    structure = bytes([shrincs.FXMSS_SHAPE_BALANCED, inp.depth]) if inp.balanced else \
-                bytes([shrincs.FXMSS_SHAPE_UNBALANCED, inp.depth])
-    derived = shrincs.sha256(inp.seed + b"1") + shrincs.sha256(inp.seed + b"2")
-    keypair = shrincs.shrincs_keygen(derived[:48], structure)
-    if isinstance(keypair, shrincs.Err):
-      raise ValueError(f'key generation rejected tree structure {structure.hex()}: {keypair.error!r}')
-    seckey, pubkey = keypair
-    row = [derived[:48], structure, seckey, pubkey]
+    row = derive_keygen_vector(inp)
     rows.append([hexlify(x).decode() for x in row])
 
   vec_path = path.join('vectors', 'keygen.csv')
@@ -67,6 +72,29 @@ class SignVectorInput:
     self.seckey = seckey
     self.state_ctr = state_ctr
     self.opt_rand = opt_rand
+
+_UXMSS6_SECKEY = unhexlify(
+  b"9808b8a20a3985fe718939c9346d8965" +
+  b"d46620508f040f53774de8070795a061" +
+  b"759a6b5e090187b5ec68cd47e03b7339" +
+  b"b001fdf281e15e0cdf8f43c54ebc8a96" +
+  b"0006" +
+  b"08aaad9493ab2c607c3c3addfa746b6b"
+)
+
+_BXMSS5_SECKEY = unhexlify(
+  b"659f1db58b8e2d879fc3915ba778c93b" +
+  b"62262cbc144bf4707d0705780ba2e2e8" +
+  b"fd88bc133af444b91aa77bcd01bd27dd" +
+  b"a8750154f486a3e00a563d51d96729ad" +
+  b"0105" +
+  b"d5dab9e1d2e67006791e40f0a8e5f1a9"
+)
+
+# The balanced depth-8 key is the one the keygen vectors produce for this seed.
+_BXMSS8_SECKEY = derive_keygen_vector(
+  KeygenVectorInput(seed=b"bxmss-8", balanced=True, depth=8)
+)[2]
 
 SIGNATURES_VALID_TEST_VEC_INPUTS = [
   # UXMSS depth 6, first leaf
@@ -162,6 +190,79 @@ SIGNATURES_VALID_TEST_VEC_INPUTS = [
       b"3f9abe47a311611b9c19528571e21f23"
     ),
     state_ctr=254,
+    opt_rand=None
+  ),
+
+  # Stateless, hedged: opt_rand is set
+  SignVectorInput(
+    message=b"hello",
+    ctx=b"",
+    seckey=_UXMSS6_SECKEY,
+    state_ctr=None,
+    opt_rand=bytes(range(16))
+  ),
+
+  # Stateless with a non-empty context
+  SignVectorInput(
+    message=b"hello",
+    ctx=b"ctx",
+    seckey=_UXMSS6_SECKEY,
+    state_ctr=None,
+    opt_rand=None
+  ),
+
+  # Stateful (UXMSS depth 6, first leaf) with a non-empty context
+  SignVectorInput(
+    message=b"hello",
+    ctx=b"ctx",
+    seckey=_UXMSS6_SECKEY,
+    state_ctr=0,
+    opt_rand=None
+  ),
+
+  # BXMSS depth 5, first leaf
+  SignVectorInput(
+    message=b"hello",
+    ctx=b"",
+    seckey=_BXMSS5_SECKEY,
+    state_ctr=0,
+    opt_rand=None
+  ),
+
+  # BXMSS depth 5, last leaf
+  SignVectorInput(
+    message=b"hello",
+    ctx=b"",
+    seckey=_BXMSS5_SECKEY,
+    state_ctr=31,
+    opt_rand=None
+  ),
+
+  # BXMSS depth 5, first leaf; the lowest valid WOTS+C counter is 258 (0x0102),
+  # so the high byte of the grinding counter is non-zero.
+  SignVectorInput(
+    message=b"msg-60",
+    ctx=b"",
+    seckey=_BXMSS5_SECKEY,
+    state_ctr=0,
+    opt_rand=None
+  ),
+
+  # BXMSS depth 8, first leaf
+  SignVectorInput(
+    message=b"hello",
+    ctx=b"",
+    seckey=_BXMSS8_SECKEY,
+    state_ctr=0,
+    opt_rand=None
+  ),
+
+  # BXMSS depth 8, last leaf
+  SignVectorInput(
+    message=b"hello",
+    ctx=b"",
+    seckey=_BXMSS8_SECKEY,
+    state_ctr=255,
     opt_rand=None
   ),
 ]
