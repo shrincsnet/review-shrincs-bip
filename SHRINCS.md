@@ -95,6 +95,12 @@ The hash functions are instantiated with SHA-256, as in the FIPS-205 parameter s
 The algorithms specified below, `slh_dsa_sign` and `slh_dsa_verify`, match the FIPS-205 algorithms `slh_sign` (Algorithm 22) and `slh_verify` (Algorithm 24), except that in this document `slh_dsa_sign` receives optional additional randomness from its caller rather than generating it internally as in FIPS-205 (Algorithm 22).
 An SLH-DSA implementation that supports custom parameter sets can therefore be used for the stateless component of SHRINCS, with a thin wrapper to produce SHRINCS signatures.
 
+Two points about the message randomizer `R` apply wherever `PRF_msg_sl` is discussed in this document.
+First, an implementation that replaces `PRF_msg_sl` with an XOF MUST absorb `sk_prf`, `opt_rand` and the full message (and any other inputs of the reference PRF).
+An XOF keyed by `sk_prf` that reads only `opt_rand` is still a PRF, but in deterministic mode it would return the same `R` for every message, which would let a chosen-message adversary steer signatures towards a single FORS instance.
+Second, deterministic mode (`opt_rand = pk_seed`) does not make `R` public: `R` is still derived from the secret `sk_prf`, so it cannot be computed without that key and does not allow offline message grinding.
+It is only message-independent if a non-conforming `PRF_msg_sl` omits the message, which is exactly what the requirement above forbids.
+
 This document respecifies these algorithms in full, rather than referring to FIPS-205, in order to present both components of SHRINCS in one consistent notation.
 The exact correspondence between parameters common between this document and FIPS-205 is given in [the section on stateless parameters](#stateless-parameters).
 
