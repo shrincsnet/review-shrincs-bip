@@ -170,6 +170,11 @@ When replicating state to storage media outside the signer's direct control (e.g
 
 To mitigate these risks, the signer should use an authenticated encryption scheme[^authenc] to hide, sign, and authenticate the state uploaded to such a medium.
 
+Authenticated encryption hides the *contents* of the state but not its *length*.
+If the state block is variable-length (for example because it was compressed, see [Compression](#compression)), an observer of the remote medium can learn about counter updates just by watching the size of the uploaded ciphertext.
+When hiding counter updates matters, a wallet must therefore pad the state block to a fixed allocation, or to a coarse bucket size, *before* encrypting it.
+Alternatively, the wallet can skip compression and store the state uncompressed at a fixed length.
+
 
 With a fully authenticated $n$-redundancy state storage setup, as long as at least one storage medium remains secure, even an adversary who can control $n-1$ state storage media cannot cause a SHRINCS signer to use the wrong state - neither too high nor too low.
 When there is no authenticated record of exhaustion, the signer uses the highest _authentic_ counter across all $n$ redundant media. The signer authorizes a new counter only if the previous counter was authentic.
@@ -194,6 +199,28 @@ This means we can use compression algorithms (e.g. [huffman trees](https://en.wi
 Even an approach as simple as passing the state counters through the [GZip algorithm](https://en.wikipedia.org/wiki/Gzip) before storing them can reduce their combined size by a factor of \~3x.
 
 More elegant compression algorithms can be optimized specifically to compress UXMSS state counters, and this format could be standardized across wallets.
+
+**Warning:** Compressed output has a variable length, and that length depends on the counter values.
+A block of mostly-zero counters compresses much more tightly than one in which many counters have been incremented.
+If a compressed block is encrypted and uploaded to [remote media](#remote-media), the ciphertext length reveals roughly how much the counters have changed, even though the contents are hidden.
+Compression is therefore only acceptable for remotely stored state if the compressed block is padded to a fixed size, or to a coarse bucket size, before authenticated encryption.
+Padding must happen before encryption, because ciphertext cannot be usefully compressed or resized afterwards.
+
+#### Example: size leak and padded alternative
+
+Suppose a wallet compresses a block of 1024 one-byte counters with GZip, then encrypts it with an authenticated cipher that adds a constant-size tag.
+The numbers below are illustrative only.
+
+| Wallet activity | Compressed block | Uploaded ciphertext |
+|-|-|-|
+| No keys used yet (all zeros) | ~40 bytes | ~56 bytes |
+| A few dozen keys spent | ~150 bytes | ~166 bytes |
+
+An observer of the remote medium sees the upload grow from ~56 to ~166 bytes and learns that the wallet has been signing, without decrypting anything.
+
+With padding, the wallet first pads every compressed block to a fixed allocation (say 1024 bytes, or the next multiple of 512 bytes if bucketing), then encrypts.
+Every upload is then the same size (or falls in the same bucket) regardless of the counter values, so the length reveals nothing beyond the bucket.
+The cost is that remote storage and bandwidth are no longer reduced by compression beyond the chosen allocation, which is the price of hiding counter updates.
 
 ## Footnotes
 
