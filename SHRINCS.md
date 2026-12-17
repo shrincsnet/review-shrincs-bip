@@ -3356,6 +3356,14 @@ Real-world implementations may treat `shrincs_sign`, `fxmss_sign`, `wots_c_sign`
 
 ## Computation Faults
 
+Signers MUST verify the complete signature they have just produced against the public key, and MUST NOT release it if verification fails. This applies to both the stateless and the stateful path.
+
+The stateful path needs this check for two reasons. First, the constant-sum check (`WOTS_C_CONSTANT_SUM`, 240) and the step-0 selection are shared by all 32 WOTS+C chains of a leaf, so a single fault in either one affects every chain at once. A persistent bit flip in the constant sum, for example, makes a signer accept counters that a correct verifier rejects, and releasing the resulting signature lowers the cost of a forgery without any state reuse. A fault that forces the step-0 output on every chain makes the released (invalid) signature reveal the leaf's complete one-time secret, which would let an attacker sign arbitrary messages under that leaf. Second, a signature that fails verification must not be released even though the leaf has been consumed, because a released faulty signature can leak more than a valid one.
+
+The keyed message digest does not protect a leaf that has been signed twice after a state fault. The stateful digest `H_msg_sf` is computed from public data only (the randomizer, `pk_seed`, `sf_root`, the leaf position and the message). An attacker who holds two signatures on the same leaf can therefore compute the digest for a message of their choice and search offline for a counter that yields a valid index set. Implementations must not rely on the digest to prevent such a search, and should instead prevent state reuse and verify before releasing.
+
+Duplicate-and-compare, as described below, detects only effective faults, meaning faults that change a computed result. It does not detect ineffective faults, which leave the output unchanged, so both copies still agree. Whether a fault is ineffective can depend on secret bits, and repeated signing reuses the same core seed, so an attacker who can glitch repeatedly and observe which signatures verify can learn secret information. Fault-hardened signers therefore also need countermeasures against ineffective faults, such as infective computation or fault-resistant masked gadgets.
+
 As in SLH-DSA, a computation fault during stateless signing can cause a WOTS-TW key in the hypertree to sign two different values, which can enable forgeries.[^grafting][^sphincs-faults]
 A signature produced under such a fault can still pass verification, so verifying a signature before releasing it does not detect the fault.
 Passing random `opt_rand` to `shrincs_sign` does not prevent this either.
