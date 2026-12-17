@@ -146,7 +146,7 @@ Note this cost includes both stateful and stateless components.
 
 SHRINCS key-generation performance can be improved by evaluating independent SHA-256 hashes in parallel using vectorized CPU instructions[^simd_bench][^sha256x8], or using CUDA or Vulkan[^vulkan].
 
-One can also improve SHRINCS key-generation performance at the cost of stateless signature budget, using hypertree pruning[^pruning].
+One can also improve SHRINCS key-generation performance at the cost of stateless signature budget, using hypertree pruning[^pruning]. See the note on pruning visibility under Signing below.
 
 ### Signing
 
@@ -175,6 +175,13 @@ Caching can therefore result in very significant (orders of magnitude) speedups,
 
 The stateless component also admits a small speedup if an implementation can [cache the top-level XMSS tree](https://conduition.io/code/fast-slh-dsa/#XMSS-Tree-Caching).
 One can also improve stateless SHRINCS signing performance at the cost of stateless signature budget, using hypertree pruning[^pruning].
+
+Note that pruning is observable.
+Anyone who sees a key's stateless signatures can compute which top-layer leaf each one used, and so can learn which leaves a pruned key keeps.
+If the kept set is fixed or shared across a vendor's devices, one or two signatures may be enough to tell that a key belongs to that group.
+A signer that prunes should therefore choose the kept subset pseudorandomly from the secret key, and never use a fixed or vendor-wide set.
+It should also keep as many leaves as practical.
+Even with a secret random subset, many stateless signatures from one key will reveal it through repeated leaves, so a pruned key should expect to produce few stateless signatures.
 
 
 ## Rationale
