@@ -146,6 +146,21 @@ SPHX_DIGEST_PREFIX_SIZE       = (
 SPHX_SIGNATURE_SIZE           = 16 + FORS_SIGNATURE_SIZE + HYPERTREE_SIGNATURE_SIZE
 SHRINCS_SL_SIGNATURE_SIZE     = 1 + SPHX_SIGNATURE_SIZE
 
+SPHX_HASH_OUTPUT_SIZE = 32 # output size of H_msg_sl
+
+def check_digest_prefix_size(prefix_size: int, hash_size: int = SPHX_HASH_OUTPUT_SIZE) -> None:
+  """
+  Requires the derived digest prefix (FORS digest, tree index and leaf index
+  bytes) to fit within the `hash_size`-byte message hash output. Otherwise the
+  later fields would be silently cut short when the prefix is split.
+  """
+  if prefix_size > hash_size:
+    raise ValueError(
+      f"digest prefix of {prefix_size} bytes exceeds the {hash_size}-byte hash output"
+    )
+
+check_digest_prefix_size(SPHX_DIGEST_PREFIX_SIZE)
+
 # We shouldn't allow stateful signatures to exceed the size of stateless signatures.
 assert SHRINCS_SF_SIGNATURE_SIZE_MAX < SHRINCS_SL_SIGNATURE_SIZE
 
