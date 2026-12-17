@@ -143,6 +143,14 @@ SPHX_DIGEST_LEAF_INDEX_SIZE   = ceildiv(SPHX_XMSS_HEIGHT, 8)
 SPHX_DIGEST_PREFIX_SIZE       = (
   FORS_DIGEST_SIZE + SPHX_DIGEST_TREE_INDEX_SIZE + SPHX_DIGEST_LEAF_INDEX_SIZE
 )
+# Not every bit of the 24-byte digest prefix is read. Verification uses
+# SPHX_FORS_COUNT * SPHX_FORS_HEIGHT = 130 bits for the FORS indices, the low
+# SPHX_TREE_INDEX_BITS = 36 bits for the tree index and the low
+# SPHX_XMSS_HEIGHT = 9 bits for the leaf index: 175 bits in total. The other 17
+# bits are ignored, so two digests that agree on those 175 bits select the same
+# FORS positions, tree and keypair. Equality of the whole 24-byte prefix is
+# therefore sufficient, but not necessary, for one stateless signature to verify
+# for two messages.
 SPHX_SIGNATURE_SIZE           = 16 + FORS_SIGNATURE_SIZE + HYPERTREE_SIGNATURE_SIZE
 SHRINCS_SL_SIGNATURE_SIZE     = 1 + SPHX_SIGNATURE_SIZE
 
