@@ -320,6 +320,10 @@ The stateless component allows the implementation to do so while always maintain
 
 Signers may provably disable the stateful component by setting `sf_root` to a transparent public constant, such as `zeros(16)`.
 
+Signing from a balanced tree of depth `d` can require generating up to 2<sup>d</sup> - 1 one-time public keys when no nodes are cached.
+A supported depth may therefore still be unaffordable on a given device.
+Implementations should enforce an affordable-depth bound when a key is imported, restored or deserialized, and should treat that bound as one of the input invariants that stateful signing relies on; signing is only expected to complete once it holds.
+
 ### Why does the stateful path use "flexible" XMSS?
 
 SHRINCS uses FXMSS in its stateful component, which supports binary merkle trees of (almost) arbitrary structure.
