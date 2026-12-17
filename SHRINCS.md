@@ -215,6 +215,11 @@ This choice has three motivations:
 
 The selected parameter set balances signature size, signature budget, and key-generation, signing, and verification costs for a broad range of on-chain and off-chain Bitcoin use cases.
 
+Note on UXMSS depth and privacy: a shallow UXMSS tree of depth `d` below 255 is indistinguishable from a depth-255 tree for its first `d` signatures, because indicator, leaf index and signature size all match.
+Signature `d+1` breaks this: it shows indicator `255-d` with leaf index 0, where a depth-255 tree would show indicator `254-d` with leaf index 1, so it reveals `d` exactly.
+Before that point, after `k` signatures, only depths from `k` to 255 remain possible, so the anonymity set shrinks as `256-k` and collapses at signature `d+1`.
+Signers who choose a shallow depth to save key-generation compute should do so knowing this cost.
+
 ### Why these specific parameters?
 
 The stateless parameter set specified here was selected using automated parameter-search and analysis tools.[^sl_param_tool][^sl_param_search]
@@ -313,6 +318,8 @@ This doubles the number of public keys in every script, and introduces combinato
 
 The security of stateful signing requires that a state counter value is never reused under the same key pair.
 Reusing a state counter value under the same key pair can enable anyone who observes the resulting signatures to produce forgeries.
+In particular, once two signatures exist on the same leaf, an attacker can forge a signature on a third message entirely offline: the attacker chooses its own randomizer `R`, grinds the counter `c` until the digest-to-index map is satisfied, and advances the disclosed chain values.
+The verifier checks only the recovered root, not how `R` was derived, so keying the randomizer with a secret PRF key does not prevent this. Forgery requires neither online access to the signer nor knowledge of the secret randomizer key, and no third signature on that leaf is needed.
 Implementations can prevent such reuse by enforcing the invariants specified in [On Managing State](#on-managing-state).
 Implementations that cannot safely manage state can still generate valid SHRINCS key pairs and sign using the stateless component.
 If a key pair's state counter is lost, corrupted, or otherwise uncertain, an implementation MUST refuse stateful signing.
