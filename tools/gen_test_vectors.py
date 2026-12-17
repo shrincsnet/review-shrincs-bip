@@ -68,6 +68,10 @@ class SignVectorInput:
     self.state_ctr = state_ctr
     self.opt_rand = opt_rand
 
+# TODO: add a balanced tree at BXMSS_MAX_DEPTH (64) signing the last leaf
+# (index 2^64 - 1, an 8-byte leaf index; expected signature size 1,563 bytes).
+# Key generation cannot build such a tree, so the row has to derive just that
+# one leaf and its 64-node authentication path from the seed.
 SIGNATURES_VALID_TEST_VEC_INPUTS = [
   # UXMSS depth 6, first leaf
   SignVectorInput(
