@@ -20,7 +20,8 @@
 This document specifies SHRINCS (_Shrunken SPHINCS_), a hash-based post-quantum signature scheme, for use in Bitcoin transaction authorization.
 
 SHRINCS combines stateless hash-based signatures with compact stateful signatures[^hbsb].
-It is instantiated with SHA-256, targeting NIST security category 1: 128 bits of classical and 64 bits of quantum security.
+It is instantiated with SHA-256, targeting NIST security category 1: 128 bits of classical security and a nominal 64 bits of quantum security.
+The concrete quantum-random-oracle bounds in the security analysis currently certify about 58 bits of quantum security.
 A [work-in-progress security proof](https://github.com/SHRINCS/Security-Analysis) is available.
 
 This specification describes the key generation, signing, and verification algorithms of SHRINCS.
@@ -37,7 +38,7 @@ This conservatism gives hash-based signature schemes like SHRINCS a distinct pla
 Signature size is particularly important in Bitcoin because signatures consume scarce block space.
 SHRINCS therefore offers signers a compact stateful signing path at the cost of additional implementation complexity.
 This path allows SHRINCS to leverage the fact that a key pair in Bitcoin is typically used only a few times.
-As a result, stateful SHRINCS signatures can be many times smaller than those of standardized hash-based signature schemes.
+As a result, stateful SHRINCS signatures can be much smaller than those of SLH-DSA, and somewhat smaller than those of the smallest parameter set of LMS standardized in NIST SP 800-208 (about 1.4x when comparing public key plus signature, and about 1.27x at equal tree height).
 The minimum combined size of a SHRINCS public key and stateful signature is roughly <!-- CONST START SLH_DSA_128S_SIZE_RATIO -->13.23<!-- CONST END SLH_DSA_128S_SIZE_RATIO -->x smaller than that of SLH-DSA-SHA2-128s[^slhdsa] and <!-- CONST START ML_DSA_SIZE_RATIO -->6.26<!-- CONST END ML_DSA_SIZE_RATIO -->x smaller than that of the lattice-based ML-DSA-44 scheme (which targets NIST security category 2, whereas SHRINCS targets category 1).
 
 
@@ -265,6 +266,7 @@ Applications that want to hedge against state reuse, implementation flaws, or ot
 ### Why NIST security category 1?
 
 The SHRINCS instance specified here targets NIST security category 1 to match BIP340's approximately 128-bit classical security level.[^bip340-security]
+Category 1 nominally corresponds to 64 bits of quantum security; the concrete quantum-random-oracle bounds in the security analysis currently certify about 58 bits.
 
 The instance of SHRINCS specified here uses 16-byte outputs for its tweakable hash functions and pseudorandom functions, matching the output length used by the SHA2 category 1 parameter sets in FIPS-205.[^slhdsa][^why128]
 
