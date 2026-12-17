@@ -318,6 +318,11 @@ Implementations that cannot safely manage state can still generate valid SHRINCS
 If a key pair's state counter is lost, corrupted, or otherwise uncertain, an implementation MUST refuse stateful signing.
 The stateless component allows the implementation to do so while always maintaining the ability to sign with that key pair.
 
+A later revision of this specification could change how state counters are interpreted, how leaves are selected, or how signing state is stored, while still producing signatures that verify.
+Such a change could cause a counter saved by an earlier version to select a leaf that has already been used.
+For this reason, any change to state counter semantics, leaf selection, or stored-state format is incompatible by definition.
+It requires a MAJOR version bump, or a state-format version that signers must check before stateful signing.
+
 Signers may provably disable the stateful component by setting `sf_root` to a transparent public constant, such as `zeros(16)`.
 
 ### Why does the stateful path use "flexible" XMSS?
