@@ -336,6 +336,10 @@ Balanced and unbalanced XMSS tree shapes have completely different usage profile
 SHRINCS verifiers should therefore support either shape, so that the more-efficient stateful component can satisfy the needs of as many users as possible.
 After all, verifiers need not care about exactly how many signatures a keypair can produce - They need only validate that a signature is authentic against its public key.
 
+The same separation applies to custom shapes.
+Some structural assertions, such as the spine constraint of the unbalanced shape and the rejection of a zero depth byte in that shape, are specific to that shape and are not universal tree geometry.
+An implementation of a custom shape needs to keep only the checks that hold for every shape (for example, that the leaf selection function and node indexes stay within the encodable range), and it must not reject a compliant custom shape or its leaf positions because they fail a shape-specific assertion.
+
 The naive way to support both balanced/unbalanced shapes would be to publish or commit a flag into each SHRINCS public key that identifies whether the stateful component uses balanced or unbalanced XMSS, and then react appropriately to that flag in the verifier.
 
 In SHRINCS, the verifier is agnostic to the stateful XMSS tree structure, which enables a single unified verifier code path that covers any signer's tree, no matter how it is structured.
