@@ -528,7 +528,9 @@ def H_msg_sl(
 
   This function is only used in the stateless path, and by both the signer and the verifier.
 
-  Note that `pk_seed` is not padded in this keyed hash function.
+  Note that `pk_seed` is not padded in this keyed hash function: both inner and outer SHA-256
+  calls take the raw 16-byte seed directly after `R`, so it sits mid-block rather than at the
+  start of a SHA-256 input. Zero-padding of `pk_seed` applies only to the tweakable hash functions.
   """
   return sha256(R + pk_seed + sha256(R + pk_seed + sl_root + M) + zeros(4))
 
@@ -555,7 +557,9 @@ def H_msg_sf(
 
   This function is only used in the stateful path, and by both the signer and the verifier.
 
-  Note that `pk_seed` is not padded in this tweakable hash function.
+  Note that `pk_seed` is not padded in this message hash function: both inner and outer SHA-256
+  calls take the raw 16-byte seed directly after `R`, so it sits mid-block rather than at the
+  start of a SHA-256 input. Zero-padding of `pk_seed` applies only to the tweakable hash functions.
   """
   leaf = to_bytes(leaf_height, 1) + to_bytes(leaf_index, 8)
   return sha256(R + pk_seed + sha256(R + pk_seed + sf_root + leaf + M) + leaf)
@@ -577,6 +581,9 @@ def PRF_msg_sl(sk_prf: Bytes[16], opt_rand: Bytes[16], M: Bytes[:2**61 - 1 - 64 
   `opt_rand` is set to either `pk_seed` (giving the "deterministic variant" of SLH-DSA[^slhdsa]),
   or a 16-byte random value sampled from a secure RNG (the "hedged variant" of SLH-DSA, which increases
   resistance to side-channel attacks).
+
+  In the deterministic variant, `opt_rand` is the raw 16-byte `pk_seed`, not the zero-padded
+  form: it is only part of an HMAC message, so no padding applies.
   """
   return hmac_sha256(key=sk_prf, message=opt_rand + M)[:16]
 
