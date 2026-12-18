@@ -299,7 +299,7 @@ The stateless component provides a recovery path for every keypair.
 A keypair that supports only stateful signing cannot sign once its state is lost.
 A static seed backup cannot hold the state, so such a keypair also cannot be restored from its seed.
 To recreate a SHRINCS keypair with `shrincs_keygen`, the signer needs the seed and the original [FXMSS shape and depth](#tree-shapes) (`sf_structure`).
-The signer can then sign with the stateless component without restoring a state counter (see [On Managing State](#on-managing-state)).
+The signer can then sign with the stateless component without restoring a state counter.
 
 An alternative design would deploy two schemes, a stateful scheme and a stateless scheme, separately.
 Combining both components in one keypair is preferable, for two main reasons.
