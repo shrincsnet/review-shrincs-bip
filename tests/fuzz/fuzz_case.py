@@ -27,8 +27,12 @@ from impl import shrincs
 
 FUZZ_SEED = int(os.environ.get("SHRINCS_FUZZ_SEED", "0x5eed"), 0)
 FUZZ_ITERS = int(os.environ.get("SHRINCS_FUZZ_ITERS", "1"))
+if FUZZ_ITERS < 1:
+  raise ValueError(f"SHRINCS_FUZZ_ITERS must be at least 1, got {FUZZ_ITERS}")
 
 def derive_seed(base: int, label: str) -> int:
+  if not 0 <= base < 2**64:
+    raise ValueError(f"fuzz seed must be in [0, 2**64), got {base}")
   digest = shrincs.sha256(base.to_bytes(8, "big") + label.encode())
   return int.from_bytes(digest[:8], "big")
 
