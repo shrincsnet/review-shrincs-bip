@@ -16,7 +16,7 @@ This complexity is instead offloaded to the caller, which in the case of Bitcoin
 The consequences of state misuse are severe: Sign two different messages with the same key and state counter, and an adversary who observed both signatures gains the ability to forge.
 
 State management also creates engineering challenges for low-memory or high-volume signers: If we have a signer who generates `n` SHRINCS keys, it seems like at bare minimum a naive signer must store `n` bits of state - one bit per key to indicate whether the key has been used.
-For full utility with UXMSS the signer would more likely want to store at least `n` *bytes* of state, with a 1-byte counter per keypair.
+For full utility with UXMSS-254[^why_254] the signer would more likely want to store at least `n` *bytes* of state, with a 1-byte counter per keypair.
 
 Thankfully there are many defensive engineering measures stateful signers can take to reduce the risks and complexities of managing state.
 
@@ -184,7 +184,7 @@ This lowers the risk of state reuse happening in the first place, because the nu
 If state is reused for a key pair which holds and receives no UTXOs, this likely has no meaningful economic consequence to the user.
 
 This also has a benefit for wallet performance. If a wallet can safely assume an address will only be used a few times, the program can get away with much shallower FXMSS trees, and can store much smaller state counters too.
-For example, if a wallet imposes an artificial limit of 4 stateful signatures per keypair, it only needs to generate 4 WOTS+C leaves per key, and only needs to store 2 bits of state per key.
+For example, if a wallet imposes an artificial limit of 3 stateful signatures per keypair, it only needs to generate 3 WOTS+C leaves per key, and only needs to store 2 bits of state per key: one state per signature, and a final state to record exhaustion.
 
 ### Compression
 
@@ -198,3 +198,4 @@ More elegant compression algorithms can be optimized specifically to compress UX
 ## Footnotes
 
 [^authenc]: If hiding is not a required property, a symmetric signature (e.g. HMAC) suffices to authenticate the state.
+[^why_254]: A UXMSS-254 key has a signature budget of 255. A 1-byte state counter can hold 256 possible values, with one state per signature, and a final state to record exhaustion. A UXMSS-255 tree would offer a 256th signature, but its exhausted state could no longer be represented in 8 bits.
