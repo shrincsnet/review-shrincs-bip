@@ -1,0 +1,192 @@
+finding_id	severity	finding_type	bucket	proposal_slug	reason
+FND-000004	low	docs	decision_issue	seed-derivation-and-pkseed-uniqueness	Both findings concern key and seed independence and shared stateless-key budget. Fixing them requires a policy or design choice (derivation scheme, whether keygen should bind the structure into the stateless derivation), so this is a decision issue rather than a PR.
+FND-000010	medium	discrepancy	decision_issue	decide-state-management-and-exhaustion-policy	Each finding needs the maintainers to pick the intended state-safety model first. Writing the text comes afterward.
+FND-000014	informational	discrepancy	draft_pr	correct-capacity-and-strength-claims	All three are factual corrections to claims in the same document, with no design choice involved.
+FND-000018	medium	ambiguity	decision_issue	seed-derivation-and-pkseed-uniqueness	Both findings concern key and seed independence and shared stateless-key budget. Fixing them requires a policy or design choice (derivation scheme, whether keygen should bind the structure into the stateless derivation), so this is a decision issue rather than a PR.
+FND-000020	medium	sec	decision_issue	decide-signer-binding-and-multikey-hardening	The fixes alter security parameters, verifier acceptance rules or seed requirements, or else require documented non-goals such as BUFF. Those are upstream design decisions.
+FND-000030	medium	discrepancy	draft_pr	state-guide-storage-and-reuse-wording	All three are consistency and clarity edits to the same guide with a clear, small fix each.
+FND-000116	informational	docs	draft_pr	declare-requirement-keywords	A mechanical documentation edit that can be reviewed independently.
+FND-000126	informational	docs	draft_pr	correct-capacity-and-strength-claims	All three are factual corrections to claims in the same document, with no design choice involved.
+FND-000132	medium	sec	decision_issue	decide-hypertree-pruning-design	Both findings concern the same pruning feature. The fixes change key derivation or key format, which is a design choice and not a mechanical edit.
+FND-000154	informational	vector-gap	draft_pr	extend-signature-keygen-vector-generator	All findings concern the same generator and the same vector files, and each fix is a concrete row addition that can be checked by regenerating fingerprints. One PR avoids repeated fingerprint churn.
+FND-000221	informational	docs	draft_pr	fix-rationale-numeric-claims	All five are factual or arithmetic fixes in the same rationale prose with the same verification source (the parameter calculator), so they belong in one reviewable docs PR.
+FND-000224	informational	docs	draft_pr	fix-fxmss-budget-example	These are two documentation errors in the same rationale paragraph. The fix is a single numeric correction with no design choice.
+FND-000231	informational	docs	draft_pr	pr-47	Covered by Draft PR #47
+FND-000256	low	discrepancy	decision_issue	decide-key-shape-and-validity-policy	The options conflict: drop the optional key forms, or extend keygen and import validation. That is a policy choice, not a single edit.
+FND-000407	low	ambiguity	decision_issue	decide-key-shape-and-validity-policy	The options conflict: drop the optional key forms, or extend keygen and import validation. That is a policy choice, not a single edit.
+FND-000457	informational	docs	draft_pr	pr-46	Covered by Draft PR #46
+FND-000561	low	ambiguity	decision_issue	custom-fxmss-shapes-policy	Both findings concern the same design question about custom shapes. Any fix depends on a policy choice (remove, register, or fully specify), so this is a decision issue rather than a PR.
+FND-000745	low	math	decision_issue	security-claims-vs-formal-bounds	These findings have no concrete edit. Each requires a choice between weakening claims, restricting parameters, or redoing the proofs, so they are grouped as one decision about security-claim policy.
+FND-000825	medium	ambiguity	draft_pr	deterministic-signing-prf-text	Both findings concern the same PRF_msg and deterministic-signing text and must be corrected together to stay consistent.
+FND-000841	low	sec	draft_pr	fault-hardening-guidance	All four concern the same fault-injection section and call for additive wording rather than a design change.
+FND-000842	medium	ambiguity	draft_pr	computation-faults-guidance	Both findings target the same paragraph and share one concrete mitigation, so they belong in one PR.
+FND-000853	low	math	decision_issue	formal-proof-coverage-scope	The fix is either substantial proof work or a change to what the specification permits. That is a scope and policy decision, not a bounded edit.
+FND-002164	informational	vector-gap	draft_pr	extend-signature-keygen-vector-generator	All findings concern the same generator and the same vector files, and each fix is a concrete row addition that can be checked by regenerating fingerprints. One PR avoids repeated fingerprint churn.
+FND-002215	medium	sec	decision_issue	decide-signer-binding-and-multikey-hardening	The fixes alter security parameters, verifier acceptance rules or seed requirements, or else require documented non-goals such as BUFF. Those are upstream design decisions.
+FND-002294	low	impl-bug	draft_pr	harden-reference-impl-input-checks	All three findings are small, unambiguous precondition gaps in the same reference-implementation subsystem and the matching spec text. They can be reviewed and tested together in one PR.
+FND-002461	informational	docs	draft_pr	fix-fxmss-budget-example	These are two documentation errors in the same rationale paragraph. The fix is a single numeric correction with no design choice.
+FND-002517	informational	vector-gap	dossier_only		The finding is informational and has no clear single fix, so it is documented in the dossier without a PR or issue.
+FND-002809	medium	sec	draft_pr	computation-faults-guidance	Both findings target the same paragraph and share one concrete mitigation, so they belong in one PR.
+FND-003329	low	ambiguity	decision_issue	custom-fxmss-shapes-policy	Both findings concern the same design question about custom shapes. Any fix depends on a policy choice (remove, register, or fully specify), so this is a decision issue rather than a PR.
+FND-003993	low	docs	draft_pr	secret-handling-clarifications	Each is a one-sentence documentation edit with a concrete fix, so they are bundled to avoid PR spam.
+FND-004209	low	docs	draft_pr	secret-handling-clarifications	Each is a one-sentence documentation edit with a concrete fix, so they are bundled to avoid PR spam.
+FND-004383	low	docs	draft_pr	spec-faults-and-depth-255-notes	Both are clear, small spec-text additions with the wording already specified in the findings.
+FND-004473	informational	vector-gap	draft_pr	extend-signature-keygen-vector-generator	All findings concern the same generator and the same vector files, and each fix is a concrete row addition that can be checked by regenerating fingerprints. One PR avoids repeated fingerprint churn.
+FND-004647	informational	spec-bug	draft_pr	pr-50	Covered by Draft PR #50
+FND-005871	informational	spec-bug	draft_pr	pr-51	Covered by Draft PR #51
+FND-005913	medium	spec-bug	draft_pr	pr-42	Covered by Draft PR #42
+FND-005935	informational	vector-gap	draft_pr	pr-49	Covered by Draft PR #49
+FND-005942	medium	sec	draft_pr	state-guide-offloading-redundancy-hardening	All three are concrete security requirements for the same document and subsystem (untrusted storage), so they go in one reviewable PR.
+FND-005955	medium	discrepancy	draft_pr	persist-counter-before-signing	The fix is a single, unambiguous wording change that resolves an internal contradiction.
+FND-005956	medium	sec	draft_pr	state-guide-offloading-redundancy-hardening	All three are concrete security requirements for the same document and subsystem (untrusted storage), so they go in one reviewable PR.
+FND-006104	informational	impl-bug	draft_pr	harden-spec-tooling-scripts	Both are small tool scripts in tools/ with concrete fixes and unit-testable behavior.
+FND-006137	informational	impl-bug	draft_pr	pr-45	Covered by Draft PR #45
+FND-006477	informational	impl-bug	draft_pr	harden-fuzz-and-checksum-tests	Both are test and tooling changes with clear acceptance criteria.
+FND-006507	informational	impl-bug	draft_pr	reference-input-validation	All three are small, same-file input-guard fixes in the reference implementation. They are unambiguous and can be verified with unit tests, so they belong in one PR.
+FND-007208	informational	discrepancy	dossier_only		The first is a hypothetical-mutation analysis, not a bug in the pinned text. The second is an informational calculator note outside the specified parameters.
+FND-007406	informational	spec-bug	draft_pr	pr-50	Covered by Draft PR #50
+FND-007622	informational	vector-gap	draft_pr	add-digest-splitting-vectors	Both findings concern the same digest-splitting code (impl/shrincs.py:63-96) and the same vector sections, and both are fixed by adding a few concrete rows.
+FND-007941	informational	impl-bug	draft_pr	parameter-calculator-validation-and-metrics	All four findings are in the same calculator code and each has a concrete, testable fix, so they are consolidated into one PR.
+FND-007977	informational	vector-gap	draft_pr	add-wots-vector-coverage	All five are purely additive vector-coverage items on the WOTS chain code. They are independently verifiable and clean to review as one test-only PR.
+FND-010152	informational	vector-gap	draft_pr	add-wots-vector-coverage	All five are purely additive vector-coverage items on the WOTS chain code. They are independently verifiable and clean to review as one test-only PR.
+FND-010299	informational	vector-gap	draft_pr	add-address-field-isolation-vectors	Both are 'vary one address field' vector additions on the same address-building code with simple verification.
+FND-011732	informational	vector-gap	draft_pr	add-wots-vector-coverage	All five are purely additive vector-coverage items on the WOTS chain code. They are independently verifiable and clean to review as one test-only PR.
+FND-011926	informational	vector-gap	draft_pr	randomizer-leaf-fxmss-test-gaps	These are three independent vector-gap fixes with concrete inputs. Grouping them keeps the PR count low while staying within one spec file.
+FND-012191	informational	vector-gap	draft_pr	add-wots-c-edge-case-vectors	All four extend the WOTS+C test sections and share the same chain/counter code, so one vector PR is easier to review than four.
+FND-012662	informational	vector-gap	draft_pr	randomizer-leaf-fxmss-test-gaps	These are three independent vector-gap fixes with concrete inputs. Grouping them keeps the PR count low while staying within one spec file.
+FND-012992	low	impl-bug	draft_pr	reference-input-validation	All three are small, same-file input-guard fixes in the reference implementation. They are unambiguous and can be verified with unit tests, so they belong in one PR.
+FND-013088	informational	vector-gap	draft_pr	randomizer-leaf-fxmss-test-gaps	These are three independent vector-gap fixes with concrete inputs. Grouping them keeps the PR count low while staying within one spec file.
+FND-013308	informational	vector-gap	draft_pr	add-wots-vector-coverage	All five are purely additive vector-coverage items on the WOTS chain code. They are independently verifiable and clean to review as one test-only PR.
+FND-013443	low	sec	draft_pr	state-guide-storage-and-reuse-wording	All three are consistency and clarity edits to the same guide with a clear, small fix each.
+FND-014268	informational	vector-gap	draft_pr	boundary-test-vectors	All three are test-only additions that close mutation-survival gaps in the same test suite, so they are best reviewed together.
+FND-014608	informational	vector-gap	draft_pr	add-wots-vector-coverage	All five are purely additive vector-coverage items on the WOTS chain code. They are independently verifiable and clean to review as one test-only PR.
+FND-014768	informational	vector-gap	draft_pr	pr-50	Covered by Draft PR #50
+FND-015154	informational	impl-bug	draft_pr	exact-balanced-cost-calculator	This is a concrete numeric bug with a clear fix and a simple test.
+FND-015217	informational	impl-bug	draft_pr	parameter-calculator-validation-and-metrics	All four findings are in the same calculator code and each has a concrete, testable fix, so they are consolidated into one PR.
+FND-015244	informational	vector-gap	draft_pr	pr-51	Covered by Draft PR #51
+FND-015662	informational	docs	draft_pr	parameter-calculator-validation-and-metrics	All four findings are in the same calculator code and each has a concrete, testable fix, so they are consolidated into one PR.
+FND-015832	informational	vector-gap	draft_pr	boundary-test-vectors	All three are test-only additions that close mutation-survival gaps in the same test suite, so they are best reviewed together.
+FND-015848	medium	spec-bug	draft_pr	pr-42	Covered by Draft PR #42
+FND-017455	informational	docs	draft_pr	fix-fors-and-keygen-descriptions	Two small, precise wording corrections in the same file that can be verified against the algorithm text and the cited paper.
+FND-017745	medium	discrepancy	draft_pr	fix-hgrind-zero-length-in-analysis	The normative spec and the code agree with each other, so the fix is a concrete edit to the analysis document.
+FND-018834	low	discrepancy	draft_pr	harden-reference-impl-input-checks	All three findings are small, unambiguous precondition gaps in the same reference-implementation subsystem and the matching spec text. They can be reviewed and tested together in one PR.
+FND-019372	informational	docs	draft_pr	contributor-guide-build-notes	All three are README-only edits in adjacent lines, so one PR keeps the review small.
+FND-019831	informational	docs	draft_pr	contributor-guide-build-notes	All three are README-only edits in adjacent lines, so one PR keeps the review small.
+FND-020105	medium	sec	decision_issue	hybrid-binding-recommendation	The change alters the recommended protocol design (message and context binding, signing order), so it requires maintainer consensus before any text is written.
+FND-020246	medium	sec	draft_pr	pad-compressed-state-before-remote-aead	Both findings describe the same missing padding guidance in the same two sections of docs/state.md, and the fix is a specific documentation edit, so they are consolidated into one PR.
+FND-020594	informational	docs	draft_pr	contributor-guide-build-notes	All three are README-only edits in adjacent lines, so one PR keeps the review small.
+FND-022787	informational	discrepancy	draft_pr	analysis-pdf-structure-guards	The fix is specific and matches already-normative spec text, so no design choice is needed.
+FND-024378	informational	discrepancy	draft_pr	wots-chain-address-per-chain-adrs	The edit is specific and verifiable against the specification and implementation. It touches one document and has a clear fix.
+FND-024966	informational	impl-bug	draft_pr	parameter-calculator-validation-and-metrics	All four findings are in the same calculator code and each has a concrete, testable fix, so they are consolidated into one PR.
+FND-025983	informational	impl-bug	draft_pr	verify-length-check-first	This is a single localized change in one file that unit tests can verify.
+FND-026163	informational	docs	draft_pr	fix-security-cost-and-reduction-figures	Both are specific numeric corrections to prose with a clear target. They need no design decision beyond choosing one of the offered derivations.
+FND-026570	low	sec	decision_issue	observable-mode-and-structure-leakage	All three are privacy and policy trade-offs where the chosen response (mitigate, recommend or warn) affects the spec's guidance. The wording should follow that decision.
+FND-026995	low	docs	draft_pr	pad-compressed-state-before-remote-aead	Both findings describe the same missing padding guidance in the same two sections of docs/state.md, and the fix is a specific documentation edit, so they are consolidated into one PR.
+FND-027005	informational	vector-gap	draft_pr	boundary-test-vectors	All three are test-only additions that close mutation-survival gaps in the same test suite, so they are best reviewed together.
+FND-027799	low	sec	draft_pr	state-guide-offloading-redundancy-hardening	All three are concrete security requirements for the same document and subsystem (untrusted storage), so they go in one reviewable PR.
+FND-027800	informational	sec	draft_pr	add-rationale-security-caveats	Both are informational text additions to SHRINCS.md rationale sections with concrete wording, and no design decision is needed.
+FND-027864	informational	ambiguity	draft_pr	state-guide-storage-and-reuse-wording	All three are consistency and clarity edits to the same guide with a clear, small fix each.
+FND-028041	informational	impl-bug	draft_pr	drop-unused-fifth-xmss-root	The change is narrow and testable against the existing vectors.
+FND-028323	low	ambiguity	decision_issue	state-portability-and-version-policy	Each item needs a policy choice before wording can be written, and together they define the compatibility and migration guarantees for signer state.
+FND-028328	informational	ambiguity	decision_issue	define-zero-version-exit-condition	Choosing the end condition is a project governance decision, so it is a decision issue.
+FND-028331	informational	docs	draft_pr	tighten-changelog-rules	These are three small documentation and process edits to the same section. None needs a design choice, so they fit one PR.
+FND-028430	informational	vector-gap	draft_pr	extend-signature-keygen-vector-generator	All findings concern the same generator and the same vector files, and each fix is a concrete row addition that can be checked by regenerating fingerprints. One PR avoids repeated fingerprint churn.
+FND-028562	low	discrepancy	draft_pr	pr-43	Covered by Draft PR #43
+FND-028669	informational	docs	decision_issue	observable-mode-and-structure-leakage	All three are privacy and policy trade-offs where the chosen response (mitigate, recommend or warn) affects the spec's guidance. The wording should follow that decision.
+FND-028698	informational	docs	draft_pr	add-rationale-security-caveats	Both are informational text additions to SHRINCS.md rationale sections with concrete wording, and no design decision is needed.
+FND-028775	low	ambiguity	draft_pr	secret-handling-clarifications	Each is a one-sentence documentation edit with a concrete fix, so they are bundled to avoid PR spam.
+FND-028805	informational	docs	draft_pr	tighten-changelog-rules	These are three small documentation and process edits to the same section. None needs a design choice, so they fit one PR.
+FND-028856	informational	docs	draft_pr	tighten-changelog-rules	These are three small documentation and process edits to the same section. None needs a design choice, so they fit one PR.
+FND-028897	informational	vector-gap	draft_pr	add-leaf-index-reject-vectors	Both findings concern the missing scope of the shared vector suite and touch the same generator and gate text. One reviewable PR that adds the rows and the checklist is cleaner than two.
+FND-028940	low	docs	draft_pr	fault-and-corruption-guidance	All seven findings are small edits to the same fault and corruption guidance and share one mitigation theme, so one reviewable docs PR is better than seven.
+FND-028964	informational	docs	draft_pr	vector-build-safety-and-clean	Both findings are the same Makefile/generator workflow, with a specific, testable fix.
+FND-029089	informational	impl-bug	draft_pr	vector-build-safety-and-clean	Both findings are the same Makefile/generator workflow, with a specific, testable fix.
+FND-029674	informational	docs	draft_pr	add-leaf-index-reject-vectors	Both findings concern the missing scope of the shared vector suite and touch the same generator and gate text. One reviewable PR that adds the rows and the checklist is cleaner than two.
+FND-029681	informational	spec-bug	draft_pr	pr-49	Covered by Draft PR #49
+FND-029756	informational	docs	draft_pr	correct-null-result-and-fallibility-text	All three are specific, text-only corrections to SHRINCS.md with a clear fix, so no design choice is needed. They are bundled into one PR to avoid several small PRs on the same file.
+FND-029865	low	docs	draft_pr	fault-hardening-guidance	All four concern the same fault-injection section and call for additive wording rather than a design change.
+FND-030083	informational	docs	draft_pr	add-reuse-and-walk-safety-notes	Both are short, unambiguous documentation additions that warn implementers about reuse mistakes.
+FND-031212	informational	vector-gap	draft_pr	extend-signature-keygen-vector-generator	All findings concern the same generator and the same vector files, and each fix is a concrete row addition that can be checked by regenerating fingerprints. One PR avoids repeated fingerprint churn.
+FND-031462	low	discrepancy	draft_pr	fix-diagram-labels	All four findings are label-level corrections to diagrams that the normative text and reference implementation already settle. They are best reviewed together as one diagram-consistency PR.
+FND-031484	informational	discrepancy	draft_pr	fix-diagram-labels	All four findings are label-level corrections to diagrams that the normative text and reference implementation already settle. They are best reviewed together as one diagram-consistency PR.
+FND-031550	low	discrepancy	draft_pr	lean-grind-tweak-ten-byte-prefix	The finding has a concrete, mechanical fix that the build can check. It is a discrete code edit rather than a policy choice.
+FND-032524	medium	spec-bug	draft_pr	pr-42	Covered by Draft PR #42
+FND-032975	low	sec	decision_issue	decide-hypertree-pruning-design	Both findings concern the same pruning feature. The fixes change key derivation or key format, which is a design choice and not a mechanical edit.
+FND-033447	informational	discrepancy	draft_pr	fix-diagram-labels	All four findings are label-level corrections to diagrams that the normative text and reference implementation already settle. They are best reviewed together as one diagram-consistency PR.
+FND-033541	informational	discrepancy	draft_pr	correct-null-result-and-fallibility-text	All three are specific, text-only corrections to SHRINCS.md with a clear fix, so no design choice is needed. They are bundled into one PR to avoid several small PRs on the same file.
+FND-034204	informational	docs	draft_pr	document-lint-python-version	A single, unambiguous docs or one-line fix.
+FND-034277	informational	impl-bug	draft_pr	pr-48	Covered by Draft PR #48
+FND-035992	informational	discrepancy	dossier_only		These are corrections to earlier internal notes. They do not describe defects in the pinned codebase, so they are recorded in the dossier only.
+FND-036070	informational	discrepancy	dossier_only		These are record corrections, one of them a duplicate of an earlier finding. The review dossier is the right place for them.
+FND-036469	informational	discrepancy	dossier_only		These are corrections to earlier internal notes. They do not describe defects in the pinned codebase, so they are recorded in the dossier only.
+FND-036579	informational	docs	dossier_only		These are record corrections, one of them a duplicate of an earlier finding. The review dossier is the right place for them.
+FND-036665	informational	docs	dossier_only		These are corrections to earlier internal notes. They do not describe defects in the pinned codebase, so they are recorded in the dossier only.
+FND-036778	informational	docs	dossier_only		These are record corrections, one of them a duplicate of an earlier finding. The review dossier is the right place for them.
+FND-039735	informational	discrepancy	decision_issue	formal-proof-coverage-scope	The fix is either substantial proof work or a change to what the specification permits. That is a scope and policy decision, not a bounded edit.
+FND-041898	informational	sec	draft_pr	fix-security-cost-and-reduction-figures	Both are specific numeric corrections to prose with a clear target. They need no design decision beyond choosing one of the offered derivations.
+FND-046299	low	sec	draft_pr	payjoin-fallback-stateless-guidance	The finding gives a specific, self-contained documentation edit with a clear recommended option.
+FND-053029	informational	impl-bug	draft_pr	harden-spec-tooling-scripts	Both are small tool scripts in tools/ with concrete fixes and unit-testable behavior.
+FND-055596	informational	vector-gap	draft_pr	add-max-depth-balanced-vector	This is a specific, independently verifiable vector addition that touches the generator and the vector files. It does not need a design decision.
+FND-056694	informational	discrepancy	draft_pr	spec-text-clarifications	All three are non-normative wording fixes to the same document with no algorithm change, so they form one docs PR.
+FND-056737	informational	docs	draft_pr	document-vector-column-encodings	This is a documentation-only clarification. Changing the counter to hex would be a format change, so the PR keeps the current format and documents it.
+FND-057644	informational	ambiguity	decision_issue	decide-state-management-and-exhaustion-policy	Each finding needs the maintainers to pick the intended state-safety model first. Writing the text comes afterward.
+FND-058198	informational	docs	draft_pr	spec-text-clarifications	All three are non-normative wording fixes to the same document with no algorithm change, so they form one docs PR.
+FND-058254	informational	ambiguity	draft_pr	spec-text-clarifications	All three are non-normative wording fixes to the same document with no algorithm change, so they form one docs PR.
+FND-065006	informational	sec	dossier_only		Each requires a mutation or an external non-conforming component, so none is a defect in the pinned codebase. No PR or issue is warranted.
+FND-065009	medium	sec	decision_issue	decide-signer-binding-and-multikey-hardening	The fixes alter security parameters, verifier acceptance rules or seed requirements, or else require documented non-goals such as BUFF. Those are upstream design decisions.
+FND-065010	high	math	decision_issue	security-claims-vs-formal-bounds	These findings have no concrete edit. Each requires a choice between weakening claims, restricting parameters, or redoing the proofs, so they are grouped as one decision about security-claim policy.
+FND-065027	low	sec	draft_pr	stored-key-integrity-check	Both findings are about corruption of stored key fields leading to one-time-key reuse, and both are fixed by the same integrity rule.
+FND-065028	informational	sec	dossier_only		Informational fault-attack observation with no concrete spec edit; it belongs in the dossier.
+FND-065029	informational	sec	dossier_only		Each finding analyses a hypothetical or rejected alternative and does not identify a bug in the pinned codebase.
+FND-065030	informational	sec	decision_issue	state-counter-migration-and-storage-policy	Both findings concern the state-management policy and need a maintainer decision on what is permitted before any text is written.
+FND-065031	low	sec	draft_pr	fault-hardening-guidance	All four concern the same fault-injection section and call for additive wording rather than a design change.
+FND-065038	low	math	decision_issue	security-claims-vs-formal-bounds	These findings have no concrete edit. Each requires a choice between weakening claims, restricting parameters, or redoing the proofs, so they are grouped as one decision about security-claim policy.
+FND-065040	low	sec	draft_pr	stored-key-integrity-check	Both findings are about corruption of stored key fields leading to one-time-key reuse, and both are fixed by the same integrity rule.
+FND-065044	informational	sec	dossier_only		This is a variant-only analysis of a non-conforming construction with no bug in the pinned spec.
+FND-065045	informational	sec	decision_issue	state-loss-and-fault-security-claims	The fix hints are generic and the resolution depends on threat-model and policy choices: whether fault countermeasures are normative, whether shared logs are allowed, and how strongly leaf reuse is described. A maintainer must decide before anyone writes spec text, so these are grouped as one decision issue.
+FND-065054	informational	sec	dossier_only		Each requires a mutation or an external non-conforming component, so none is a defect in the pinned codebase. No PR or issue is warranted.
+FND-065056	low	sec	draft_pr	fault-hardening-guidance	All four concern the same fault-injection section and call for additive wording rather than a design change.
+FND-065074	medium	math	draft_pr	correct-overstated-security-claims	These are specific wording corrections to claims in the same document, each with a clear correct statement, so they fit one documentation PR.
+FND-065082	medium	impl-bug	draft_pr	chain-helper-bounds-checks	This is a specific, testable reference-implementation fix in one file.
+FND-065084	medium	ambiguity	dossier_only		The first is a hypothetical-mutation analysis, not a bug in the pinned text. The second is an informational calculator note outside the specified parameters.
+FND-065085	medium	sec	draft_pr	correct-overstated-security-claims	These are specific wording corrections to claims in the same document, each with a clear correct statement, so they fit one documentation PR.
+FND-065086	medium	sec	decision_issue	decide-signer-binding-and-multikey-hardening	The fixes alter security parameters, verifier acceptance rules or seed requirements, or else require documented non-goals such as BUFF. Those are upstream design decisions.
+FND-065087	medium	discrepancy	draft_pr	fix-diagram-labels	All four findings are label-level corrections to diagrams that the normative text and reference implementation already settle. They are best reviewed together as one diagram-consistency PR.
+FND-065095	medium	ambiguity	draft_pr	correct-overstated-security-claims	These are specific wording corrections to claims in the same document, each with a clear correct statement, so they fit one documentation PR.
+FND-065098	medium	vector-gap	draft_pr	add-negative-and-edge-vectors	Both findings propose concrete new vectors with clear pass/fail criteria.
+FND-065101	medium	discrepancy	dossier_only		Rebuttals of earlier internal records, not defects in the pinned spec.
+FND-065109	medium	vector-gap	draft_pr	bounds-checks-fors-index-digest-prefix	These are both missing input-bounds checks with clear, testable fixes in the same pipeline.
+FND-065113	medium	ambiguity	decision_issue	decide-key-shape-and-validity-policy	The options conflict: drop the optional key forms, or extend keygen and import validation. That is a policy choice, not a single edit.
+FND-065117	medium	discrepancy	draft_pr	correct-overstated-security-claims	These are specific wording corrections to claims in the same document, each with a clear correct statement, so they fit one documentation PR.
+FND-065118	medium	vector-gap	decision_issue	decide-custom-shapes-and-depth-zero	All three findings concern how shapes and depth are defined, and each fix depends on a policy choice between tightening the spec, loosening the implementation, or restricting shapes.
+FND-065120	medium	math	draft_pr	deterministic-signing-prf-text	Both findings concern the same PRF_msg and deterministic-signing text and must be corrected together to stay consistent.
+FND-065121	medium	discrepancy	draft_pr	bounds-checks-fors-index-digest-prefix	These are both missing input-bounds checks with clear, testable fixes in the same pipeline.
+FND-065122	medium	ambiguity	dossier_only		The collision requires parameters outside the specified construction, so it is not a bug in the pinned spec and does not justify a PR or issue.
+FND-065123	medium	sec	decision_issue	decide-key-shape-and-validity-policy	The options conflict: drop the optional key forms, or extend keygen and import validation. That is a policy choice, not a single edit.
+FND-065125	medium	ambiguity	draft_pr	clarify-custom-shape-assertions	This is a self-contained spec-text correction that can be reviewed against the existing implementation.
+FND-065128	medium	sec	dossier_only		Rebuttals of earlier internal records, not defects in the pinned spec.
+FND-065129	medium	math	dossier_only		Each finding analyses a hypothetical or rejected alternative and does not identify a bug in the pinned codebase.
+FND-065132	medium	sec	draft_pr	add-negative-and-edge-vectors	Both findings propose concrete new vectors with clear pass/fail criteria.
+FND-065136	medium	discrepancy	draft_pr	harden-reference-impl-input-checks	All three findings are small, unambiguous precondition gaps in the same reference-implementation subsystem and the matching spec text. They can be reviewed and tested together in one PR.
+FND-065137	medium	impl-bug	draft_pr	psbt-signer-check-both-schemas	A single, unambiguous spec edit with a clear test, so it is an independent PR.
+FND-065139	medium	math	dossier_only		One is a variant-only analysis outside the pinned codebase and the other corrects an internal claim, so neither is an actionable bug in the spec.
+FND-065142	medium	sec	dossier_only		Each finding analyses a hypothetical or rejected alternative and does not identify a bug in the pinned codebase.
+FND-065144	medium	impl-bug	dossier_only		Each requires a mutation or an external non-conforming component, so none is a defect in the pinned codebase. No PR or issue is warranted.
+FND-065145	medium	sec	dossier_only		Each requires a mutation or an external non-conforming component, so none is a defect in the pinned codebase. No PR or issue is warranted.
+FND-065150	medium	sec	decision_issue	decide-state-management-and-exhaustion-policy	Each finding needs the maintainers to pick the intended state-safety model first. Writing the text comes afterward.
+FND-065152	medium	sec	dossier_only		Each requires a mutation or an external non-conforming component, so none is a defect in the pinned codebase. No PR or issue is warranted.
+FND-065171	medium	discrepancy	draft_pr	correct-capacity-and-strength-claims	All three are factual corrections to claims in the same document, with no design choice involved.
+FND-065185	medium	math	draft_pr	correct-binding-cost-claims	These are bounded corrections to numeric claims whose correct values are already derived in the findings. No design choice is needed, and they touch the same security-claims sections.
+FND-065239	low	impl-bug	draft_pr	reference-input-validation	All three are small, same-file input-guard fixes in the reference implementation. They are unambiguous and can be verified with unit tests, so they belong in one PR.
+FND-065247	low	vector-gap	dossier_only		One is a variant-only analysis outside the pinned codebase and the other corrects an internal claim, so neither is an actionable bug in the spec.
+FND-065646	low	ambiguity	decision_issue	state-counter-migration-and-storage-policy	Both findings concern the state-management policy and need a maintainer decision on what is permitted before any text is written.
+FND-065858	informational	docs	draft_pr	add-reuse-and-walk-safety-notes	Both are short, unambiguous documentation additions that warn implementers about reuse mistakes.
+FND-066037	informational	discrepancy	draft_pr	fix-fors-and-keygen-descriptions	Two small, precise wording corrections in the same file that can be verified against the algorithm text and the cited paper.
+FND-069909	informational	discrepancy	draft_pr	spec-faults-and-depth-255-notes	Both are clear, small spec-text additions with the wording already specified in the findings.
+FND-071234	informational	docs	draft_pr	document-pk-seed-padding-scope	This is a specific, unambiguous documentation fix to one rule, and the reference implementation already shows the intended behavior.
+FND-072099	informational	docs	draft_pr	correct-binding-cost-claims	These are bounded corrections to numeric claims whose correct values are already derived in the findings. No design choice is needed, and they touch the same security-claims sections.
+FND-073569	informational	discrepancy	draft_pr	correct-null-result-and-fallibility-text	All three are specific, text-only corrections to SHRINCS.md with a clear fix, so no design choice is needed. They are bundled into one PR to avoid several small PRs on the same file.
+FND-081900	informational	discrepancy	dossier_only		These are about the audit record itself and not defects in the pinned spec, so they belong in the dossier table.
+FND-082259	informational	discrepancy	dossier_only		These are about the audit record itself and not defects in the pinned spec, so they belong in the dossier table.
+FND-083988	informational	discrepancy	dossier_only		These are about the audit record itself and not defects in the pinned spec, so they belong in the dossier table.
+FND-088172	informational	vector-gap	draft_pr	harden-fuzz-and-checksum-tests	Both are test and tooling changes with clear acceptance criteria.
