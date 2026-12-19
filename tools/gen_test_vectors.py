@@ -1,9 +1,13 @@
-from typing import Optional
+from typing import List, Optional
 from impl import shrincs
 from binascii import hexlify, unhexlify
 import csv
 import os
+import sys
+import tempfile
 from os import path
+
+VECTOR_FILES = ['keygen.csv', 'signatures_valid.csv']
 
 def write_file_fingerprint(fpath: str):
   """
@@ -32,7 +36,7 @@ KEYGEN_TEST_VEC_INPUTS = [
   KeygenVectorInput(seed=b"uxmss-255", balanced=False, depth=255),
 ]
 
-def generate_keygen_vectors() -> None:
+def generate_keygen_vectors(out_dir: str = 'vectors') -> None:
   rows = []
   for inp in KEYGEN_TEST_VEC_INPUTS:
     structure = bytes([shrincs.FXMSS_SHAPE_BALANCED, inp.depth]) if inp.balanced else \
@@ -45,7 +49,7 @@ def generate_keygen_vectors() -> None:
     row = [derived[:48], structure, seckey, pubkey]
     rows.append([hexlify(x).decode() for x in row])
 
-  vec_path = path.join('vectors', 'keygen.csv')
+  vec_path = path.join(out_dir, 'keygen.csv')
   with open(vec_path, 'w', encoding='utf-8', newline='') as fh:
     w = csv.writer(fh)
     w.writerow(['seed', 'structure', 'seckey', 'pubkey'])
@@ -166,7 +170,7 @@ SIGNATURES_VALID_TEST_VEC_INPUTS = [
   ),
 ]
 
-def generate_signatures_valid_test_vectors() -> None:
+def generate_signatures_valid_test_vectors(out_dir: str = 'vectors') -> None:
   rows = []
   for fixture_number, inp in enumerate(SIGNATURES_VALID_TEST_VEC_INPUTS, start=1):
     signature = shrincs.shrincs_sign(
@@ -193,17 +197,56 @@ def generate_signatures_valid_test_vectors() -> None:
       hexlify(signature).decode(),
     ])
 
-  vec_path = path.join('vectors', 'signatures_valid.csv')
+  vec_path = path.join(out_dir, 'signatures_valid.csv')
   with open(vec_path, 'w', encoding='utf-8', newline='') as fh:
     w = csv.writer(fh)
     w.writerow(['seckey', 'pubkey', 'message', 'ctx', 'opt_rand', 'state_ctr', 'signature'])
     w.writerows(rows)
   write_file_fingerprint(vec_path)
 
-def generate_test_vectors():
-  os.makedirs('vectors', exist_ok=True)
-  generate_keygen_vectors()
-  generate_signatures_valid_test_vectors()
+def generate_test_vectors(out_dir: str = 'vectors'):
+  os.makedirs(out_dir, exist_ok=True)
+  generate_keygen_vectors(out_dir)
+  generate_signatures_valid_test_vectors(out_dir)
+
+def compare_fingerprints(generated_dir: str, tracked_dir: str) -> List[str]:
+  """
+  Return the vector file names whose freshly generated fingerprint differs
+  from the tracked one (or whose tracked fingerprint is missing).
+  """
+  mismatches = []
+  for name in VECTOR_FILES:
+    new_fp_path = path.join(generated_dir, name + '.fp')
+    old_fp_path = path.join(tracked_dir, name + '.fp')
+    with open(new_fp_path, 'rb') as fh:
+      new_fp = fh.read()
+    if not path.exists(old_fp_path):
+      mismatches.append(name)
+      continue
+    with open(old_fp_path, 'rb') as fh:
+      old_fp = fh.read()
+    if new_fp != old_fp:
+      mismatches.append(name)
+  return mismatches
+
+def check_test_vectors(tracked_dir: str = 'vectors') -> int:
+  """
+  Regenerate vectors in a temporary directory and compare fingerprints with
+  the tracked ones without modifying anything. Returns a process exit code.
+  """
+  with tempfile.TemporaryDirectory() as tmp:
+    generate_test_vectors(tmp)
+    mismatches = compare_fingerprints(tmp, tracked_dir)
+  if mismatches:
+    print(
+      'Test vector fingerprints changed for: ' + ', '.join(mismatches) + '.\n'
+      'If this change is intended, run `make vectors-regen` and commit the updated .fp files.',
+      file=sys.stderr,
+    )
+    return 1
+  return 0
 
 if __name__ == "__main__":
+  if '--check' in sys.argv[1:]:
+    sys.exit(check_test_vectors())
   generate_test_vectors()
