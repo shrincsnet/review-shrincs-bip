@@ -32,7 +32,7 @@ A single module:
 python3 -m unittest tests.unit.test_addresses
 ```
 
-Type checking (uses the repository-root `.mypy.ini` and its plugin):
+Type checking (uses the repository-root `.mypy.ini` and its plugin). Run it under Python 3.10 or later with a compatible mypy installed, because the plugin's type annotations do not import on older versions:
 
 ```sh
 make lint
