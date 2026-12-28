@@ -696,6 +696,8 @@ def wots_tw_message_to_indexes(message: Bytes[16]) -> Array[UInt16, WOTS_TW_CHAI
 
   This function is only used in the stateless path, and by both the signer and the verifier.
   """
+  assert len(message) == 16
+
   msg_indexes = base_2b(message, WOTS_TW_CHAIN_BITS, WOTS_TW_CHAIN_COUNT1)
   checksum = WOTS_TW_CHECKSUM_MAX - sum(msg_indexes)
 
@@ -812,6 +814,8 @@ def wots_tw_pubkey_from_sig(
 
   Corresponds to SLH-DSA Algorithm 8[^slhdsa].
   """
+  assert len(signature) == WOTS_TW_CHAINS_SIZE
+
   indexes = wots_tw_message_to_indexes(message)
   wots_pk = [b''] * WOTS_TW_CHAIN_COUNT
   for i in range(WOTS_TW_CHAIN_COUNT):
