@@ -60,6 +60,14 @@ def xor(s1: bytes, s2: bytes) -> bytes:
 
   return bytes((b1 ^ b2 for (b1, b2) in zip(s1, s2)))
 
+def require_len(name: str, value: bytes, n: int) -> None:
+  """
+  Raises `ValueError` unless `value` is a byte string of exactly `n` bytes. This is
+  a real check rather than an `assert`, so it also holds when Python runs with `-O`.
+  """
+  if not isinstance(value, (bytes, bytearray)) or len(value) != n:
+    raise ValueError(f"{name} must be exactly {n} bytes")
+
 def base_2b(x: bytes, b: int, out_len: int) -> list[int]:
   """
   Decomposes the bytes `x` into `out_len` groups of `b` bits which are each
@@ -411,6 +419,8 @@ def T_sl(pk_seed: Bytes[16], ADRS: WotsTwPk, M_l: Bytes[WOTS_TW_CHAINS_SIZE]) ->
 
   This function is only used in the stateless path, and by both the signer and the verifier.
   """
+  require_len("pk_seed", pk_seed, 16)
+  require_len("M_l", M_l, WOTS_TW_CHAINS_SIZE)
   return sha256(pk_seed + zeros(48) + ADRS.serialize() + M_l)[:16]
 
 def T_sf(pk_seed: Bytes[16], ADRS: WotsCPk, M_l: Bytes[WOTS_C_CHAINS_SIZE]) -> Bytes[16]:
@@ -427,6 +437,8 @@ def T_sf(pk_seed: Bytes[16], ADRS: WotsCPk, M_l: Bytes[WOTS_C_CHAINS_SIZE]) -> B
 
   This function is only used in the stateful path, and by both the signer and the verifier.
   """
+  require_len("pk_seed", pk_seed, 16)
+  require_len("M_l", M_l, WOTS_C_CHAINS_SIZE)
   return sha256(pk_seed + zeros(48) + ADRS.serialize() + M_l)[:16]
 
 def T_k(pk_seed: Bytes[16], ADRS: ForsRoots, M_k: Bytes[SPHX_FORS_COUNT * 16]) -> Bytes[16]:
@@ -443,6 +455,8 @@ def T_k(pk_seed: Bytes[16], ADRS: ForsRoots, M_k: Bytes[SPHX_FORS_COUNT * 16]) -
 
   This function is only used in the stateless path, and by both the signer and the verifier.
   """
+  require_len("pk_seed", pk_seed, 16)
+  require_len("M_k", M_k, SPHX_FORS_COUNT * 16)
   return sha256(pk_seed + zeros(48) + ADRS.serialize() + M_k)[:16]
 
 def F(pk_seed: Bytes[16], ADRS: Union[WotsTwHash, WotsCHash, ForsTree], M_1: Bytes[16]) -> Bytes[16]:
@@ -459,6 +473,8 @@ def F(pk_seed: Bytes[16], ADRS: Union[WotsTwHash, WotsCHash, ForsTree], M_1: Byt
 
   This function is used in both stateful and stateless paths, and by both the signer and the verifier.
   """
+  require_len("pk_seed", pk_seed, 16)
+  require_len("M_1", M_1, 16)
   return sha256(pk_seed + zeros(48) + ADRS.serialize() + M_1)[:16]
 
 def H(pk_seed: Bytes[16], ADRS: Union[XmssTree, FxmssTree, ForsTree], M_2: Bytes[32]) -> Bytes[16]:
@@ -475,6 +491,8 @@ def H(pk_seed: Bytes[16], ADRS: Union[XmssTree, FxmssTree, ForsTree], M_2: Bytes
 
   This function is used in both stateful and stateless paths, and by both the signer and the verifier.
   """
+  require_len("pk_seed", pk_seed, 16)
+  require_len("M_2", M_2, 32)
   return sha256(pk_seed + zeros(48) + ADRS.serialize() + M_2)[:16]
 
 def H_grind(pk_seed: Bytes[16], ADRS: WotsCGrind, digest: Bytes[32], counter: UInt16) -> Bytes[16]:
@@ -492,6 +510,8 @@ def H_grind(pk_seed: Bytes[16], ADRS: WotsCGrind, digest: Bytes[32], counter: UI
 
   This function is only used in the stateful path, and by both the signer and the verifier.
   """
+  require_len("pk_seed", pk_seed, 16)
+  require_len("digest", digest, 32)
   return sha256(pk_seed + zeros(48) + ADRS.serialize()[:10] + digest + zeros(8) + to_bytes(counter, 2))[:16]
 
 def PRF(
@@ -510,6 +530,8 @@ def PRF(
 
   This function is used in both stateful and stateless paths, but only by the signer.
   """
+  require_len("pk_seed", pk_seed, 16)
+  require_len("sk_seed", sk_seed, 16)
   return sha256(pk_seed + zeros(48) + ADRS.serialize() + sk_seed)[:16]
 
 def H_msg_sl(
@@ -530,6 +552,9 @@ def H_msg_sl(
 
   Note that `pk_seed` is not padded in this keyed hash function.
   """
+  require_len("R", R, 16)
+  require_len("pk_seed", pk_seed, 16)
+  require_len("sl_root", sl_root, 16)
   return sha256(R + pk_seed + sha256(R + pk_seed + sl_root + M) + zeros(4))
 
 def H_msg_sf(
@@ -558,6 +583,9 @@ def H_msg_sf(
   Note that `pk_seed` is not padded in this tweakable hash function.
   """
   leaf = to_bytes(leaf_height, 1) + to_bytes(leaf_index, 8)
+  require_len("R", R, 16)
+  require_len("pk_seed", pk_seed, 16)
+  require_len("sf_root", sf_root, 16)
   return sha256(R + pk_seed + sha256(R + pk_seed + sf_root + leaf + M) + leaf)
 
 def PRF_msg_sl(sk_prf: Bytes[16], opt_rand: Bytes[16], M: Bytes[:2**61 - 1 - 64 - 16]) -> Bytes[16]:
@@ -578,6 +606,8 @@ def PRF_msg_sl(sk_prf: Bytes[16], opt_rand: Bytes[16], M: Bytes[:2**61 - 1 - 64 
   or a 16-byte random value sampled from a secure RNG (the "hedged variant" of SLH-DSA, which increases
   resistance to side-channel attacks).
   """
+  require_len("sk_prf", sk_prf, 16)
+  require_len("opt_rand", opt_rand, 16)
   return hmac_sha256(key=sk_prf, message=opt_rand + M)[:16]
 
 def PRF_msg_sf(
@@ -603,6 +633,8 @@ def PRF_msg_sf(
   This function is only used in the stateful path, and only by the signer.
   """
   leaf = to_bytes(leaf_height, 1) + to_bytes(leaf_index, 8)
+  require_len("sk_prf", sk_prf, 16)
+  require_len("pk_seed", pk_seed, 16)
   return hmac_sha256(key=sk_prf + replicate(0xFF, 48), message=pk_seed + leaf + M)[:16]
 
 
