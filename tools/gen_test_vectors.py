@@ -200,10 +200,112 @@ def generate_signatures_valid_test_vectors() -> None:
     w.writerows(rows)
   write_file_fingerprint(vec_path)
 
+class InvalidSignatureVector:
+  """A signature that must be rejected when verified with `ctx` against `pubkey`."""
+  def __init__(self, pubkey: bytes, message: bytes, ctx: bytes, signature: bytes, reason: str):
+    self.pubkey = pubkey
+    self.message = message
+    self.ctx = ctx
+    self.signature = signature
+    self.reason = reason
+
+# Signature layout assumed for the stateful mutations: one header byte, a 16-byte
+# randomizer, the big-endian leaf_index bytes, then the 2-byte grinding counter
+# followed by the WOTS+C chain values.
+SF_LEAF_INDEX_OFFSET = 1 + 16
+
+def _sign_or_raise(message: bytes, ctx: bytes, seckey: bytes, state_ctr: Optional[int], label: str) -> bytes:
+  signature = shrincs.shrincs_sign(message, ctx, seckey, state_ctr, None)
+  if isinstance(signature, shrincs.Err):
+    raise ValueError(f'signing failed for {label}: {signature.error!r}')
+  return signature
+
+def build_invalid_signature_vectors() -> list:
+  """
+  Builds signatures that verification must reject. Every vector is checked with
+  `shrincs_verify` here, and the unmodified signature is checked to be valid first.
+  """
+  message = b"hello"
+  vectors = []
+
+  def add(seckey: bytes, ctx: bytes, signature: bytes, reason: str) -> None:
+    pubkey = shrincs.shrincs_pubkey_from_seckey(seckey)
+    if shrincs.shrincs_verify(message, signature, ctx, pubkey):
+      raise ValueError(f'invalid vector unexpectedly verified: {reason}')
+    vectors.append(InvalidSignatureVector(pubkey, message, ctx, signature, reason))
+
+  deep_key = SIGNATURES_VALID_TEST_VEC_INPUTS[4].seckey      # unbalanced, depth 255
+  balanced_key = SIGNATURES_VALID_TEST_VEC_INPUTS[2].seckey  # balanced, depth 5
+  stateless_key = SIGNATURES_VALID_TEST_VEC_INPUTS[3].seckey
+
+  # 1. leaf_index with a bit set at position leaf_depth (beyond the valid range).
+  #    On the unbalanced tree, state counter d - 1 gives a leaf at depth d.
+  for depth in (5, 6, 9, 12, 33, 63):
+    signature = _sign_or_raise(message, b"", deep_key, depth - 1, f'leaf depth {depth}')
+    index_len = (depth + 7) // 8
+    pos = SF_LEAF_INDEX_OFFSET + index_len - 1 - depth // 8
+    mutated = bytearray(signature)
+    mutated[pos] ^= 1 << (depth % 8)
+    add(deep_key, b"", bytes(mutated), f'leaf_index high bit at leaf_depth {depth}')
+
+  # 2. One flipped bit in each WOTS+C chain value, with the grinding counter intact.
+  #    This reaches both zero-step (digit 15) and full-length (digit 0) chains.
+  signature = _sign_or_raise(message, b"", balanced_key, 22, 'balanced depth 5 leaf 22')
+  if not shrincs.shrincs_verify(message, signature, b"", shrincs.shrincs_pubkey_from_seckey(balanced_key)):
+    raise ValueError('unmodified balanced signature did not verify')
+  chains_offset = SF_LEAF_INDEX_OFFSET + 1 + 2  # one leaf_index byte at depth 5, then the counter
+  for chain in range(shrincs.WOTS_C_CHAIN_COUNT):
+    mutated = bytearray(signature)
+    mutated[chains_offset + 16 * chain] ^= 1
+    add(balanced_key, b"", bytes(mutated), f'corrupted WOTS+C chain {chain} with valid counter')
+
+  # 3. Same message, signed under one context and verified under another.
+  ctx255 = b"c" * 255
+  ctx255_alt = b"c" * 254 + b"d"
+  pairs = [
+    (b"", b"a"),
+    (b"a", b""),
+    (b"a", b"b"),
+    (b"", ctx255),
+    (ctx255, b""),
+    (ctx255, b"a"),
+    (ctx255, ctx255_alt),
+  ]
+  for path_name, seckey, state_ctr in (('stateful', balanced_key, 22), ('stateless', stateless_key, None)):
+    signed = {}
+    for signing_ctx, verify_ctx in pairs:
+      if signing_ctx not in signed:
+        signed[signing_ctx] = _sign_or_raise(
+          message, signing_ctx, seckey, state_ctr, f'{path_name} ctx length {len(signing_ctx)}'
+        )
+      add(seckey, verify_ctx, signed[signing_ctx],
+          f'context mismatch on {path_name} path: signed length {len(signing_ctx)}, verified length {len(verify_ctx)}')
+
+  return vectors
+
+def generate_signatures_invalid_test_vectors() -> None:
+  rows = []
+  for vec in build_invalid_signature_vectors():
+    rows.append([
+      hexlify(vec.pubkey).decode(),
+      hexlify(vec.message).decode(),
+      hexlify(vec.ctx).decode(),
+      hexlify(vec.signature).decode(),
+      vec.reason,
+    ])
+
+  vec_path = path.join('vectors', 'signatures_invalid.csv')
+  with open(vec_path, 'w', encoding='utf-8', newline='') as fh:
+    w = csv.writer(fh)
+    w.writerow(['pubkey', 'message', 'ctx', 'signature', 'reason'])
+    w.writerows(rows)
+  write_file_fingerprint(vec_path)
+
 def generate_test_vectors():
   os.makedirs('vectors', exist_ok=True)
   generate_keygen_vectors()
   generate_signatures_valid_test_vectors()
+  generate_signatures_invalid_test_vectors()
 
 if __name__ == "__main__":
   generate_test_vectors()
