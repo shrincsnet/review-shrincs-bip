@@ -13,10 +13,14 @@ The counter or a record of exhaustion is stored in a persistent, durable, rollba
 The cryptographic interface of SHRINCS signer detailed in [the reference implementation](../impl/shrincs.py) does not provide any concrete state storage or management solution.
 This complexity is instead offloaded to the caller, which in the case of Bitcoin, would be wallet and SDK developers.
 
-The consequences of state misuse are severe: Sign two different messages with the same key and state counter, and an adversary who observed both signatures gains the ability to forge.
+The consequences of state misuse are severe: Sign two different messages, or the same message under two different signing contexts (`ctx`), with the same key and state counter, and an adversary who observed both signatures gains the ability to forge.
+Every distinct message-and-context pair therefore requires a fresh state counter.
+Re-signing the exact same message and context at the same counter is deterministic: it reproduces a bit-identical signature and reveals nothing new, so an identical retry is not state reuse.
 
 State management also creates engineering challenges for low-memory or high-volume signers: If we have a signer who generates `n` SHRINCS keys, it seems like at bare minimum a naive signer must store `n` bits of state - one bit per key to indicate whether the key has been used.
 For full utility with UXMSS the signer would more likely want to store at least `n` *bytes* of state, with a 1-byte counter per keypair.
+Note that a counter for `N` stateful signatures needs `N + 1` distinct states, because the signer must also be able to record that the key is exhausted.
+A 1-byte counter (256 states) therefore either supports 255 signatures with the top value reserved as the exhausted marker, or the signer must allocate 9 bits per key to cover all 256 leaves of a depth-255 UXMSS tree.
 
 Thankfully there are many defensive engineering measures stateful signers can take to reduce the risks and complexities of managing state.
 
@@ -178,13 +182,17 @@ When there is no authenticated record of exhaustion, the signer uses the highest
 
 **The easiest way for a wallet to avoid state reuse is to avoid address reuse.**
 
-If a consumer wallet only receives one UTXO per address and uses a unique SHRINCS key per address, then state reuse is only possible when double-signing the same transaction, or replacing an unconfirmed transaction using RBF.
+If a consumer wallet only receives one UTXO per address and uses a unique SHRINCS key per address, then the opportunities for state reuse are limited, but they still exist: for example, signing a different transaction (or the same one under a different context) at an already-used counter, or replacing an unconfirmed transaction using RBF.
+Every RBF replacement is a different message and must be signed at a fresh counter, which the wallet commits to storage before signing (see [Store-then-Sign](#store-then-sign)).
+Re-signing the exact same transaction and context is a deterministic retry that yields an identical signature, and is not state reuse.
 Once that UTXO is spent and confirmed, if no other UTXOs are ever received on that address, the wallet may never need to use that SHRINCS key pair again.
 This lowers the risk of state reuse happening in the first place, because the number of times a wallet ever signs with a given key pair remains low.
-If state is reused for a key pair which holds and receives no UTXOs, this likely has no meaningful economic consequence to the user.
+If state is reused for a key pair after its spend has confirmed, or for a key pair which holds and receives no UTXOs, this likely has no meaningful economic consequence to the user.
+This assurance does not cover the unconfirmed window: while a transaction spending from the key is still unconfirmed, reuse can let an observer forge a competing spend.
 
 This also has a benefit for wallet performance. If a wallet can safely assume an address will only be used a few times, the program can get away with much shallower FXMSS trees, and can store much smaller state counters too.
-For example, if a wallet imposes an artificial limit of 4 stateful signatures per keypair, it only needs to generate 4 WOTS+C leaves per key, and only needs to store 2 bits of state per key.
+For example, if a wallet imposes an artificial limit of 4 stateful signatures per keypair, it only needs to generate 4 WOTS+C leaves per key, and only needs to store 3 bits of state per key (5 states: counters 0 through 3 plus an exhausted state).
+A 2-bit counter has only 4 states, so it supports just 3 signatures if the top value is reserved as the exhausted marker.
 
 ### Compression
 
