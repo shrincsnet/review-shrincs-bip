@@ -408,7 +408,7 @@ class TamperRejectionTest(unittest.TestCase):
 
   def test_tampered_signature_rejected(self):
     for kind, sig in self.signatures():
-      for index in (0, 1, 189, 8*len(sig) // 2, 8*len(sig) - 1):
+      for index in (0, 1, 144, 159, 189, 8*len(sig) // 2, 8*len(sig) - 1):
         with self.subTest(kind=kind, sig_index=index):
           self.assertFalse(shrincs_verify(MESSAGE, flip_bit(sig, index), b"", self.pk))
 
