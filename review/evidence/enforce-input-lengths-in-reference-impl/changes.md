@@ -1,0 +1,7 @@
+# Changes and sources — Add runtime length and type checks to reference implementation and spec pseudocode
+
+Many helpers annotate Bytes[16], 17-byte digests, 32-byte digests, 16-byte messages or fixed signature sizes but never check them. Direct calls silently accept wrong sizes and produce self-consistent, verifying output. This PR adds entry assertions across the hash, WOTS+C, FXMSS, XMSS/hypertree, FORS and SLH-DSA helpers, adds a strict state_ctr type check, and mirrors the preconditions in the BIP text.
+
+| File | Reason | Findings |
+| --- | --- | --- |
+| `impl/shrincs.py` | Add a require_len helper that raises ValueError (also under python -O) and call it at entry of the tweaked hash, PRF and message hash helpers so wrong-length seeds, roots, randomisers, digests and inputs are rejected before hashing. | [FND-157195](https://shrincs.review/findings/FND-157195/) · [FND-274983](https://shrincs.review/findings/FND-274983/) · [FND-164041](https://shrincs.review/findings/FND-164041/) · [FND-156128](https://shrincs.review/findings/FND-156128/) · [FND-164288](https://shrincs.review/findings/FND-164288/) · [FND-246194](https://shrincs.review/findings/FND-246194/) · [FND-261280](https://shrincs.review/findings/FND-261280/) |
