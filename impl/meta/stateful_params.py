@@ -99,13 +99,15 @@ class StatefulParameterSet:
     """
     return 1 + 16 + ceildiv(min(depth, 64), 8) + (2 + self.chains_size() + 16 * depth)
 
-  def verify_compressions(self, depth: int) -> int:
+  def verify_compressions(self, depth: int, msg_len: int = 32, ctx_len: int = 0) -> int:
     """
     SHA256 compressions to verify a stateful signature at `depth`:
     H_msg_sf + H_grind + recomputing WOTS+C chain tips + combining tips + `depth` merkle nodes.
     """
     wots_verify = self.chain_count() * (2**self.log_w - 1) - self.constant_sum()
-    return 4 + 1 + wots_verify + self.combine_cost() + depth
+    # H_msg_sf inner absorbs 75 + ctx_len + msg_len bytes, outer absorbs 73 bytes.
+    h_msg = sha256_compressions(75 + ctx_len + msg_len) + sha256_compressions(73)
+    return h_msg + 1 + wots_verify + self.combine_cost() + depth
 
   def verify_compressions_min(self) -> int:
     """Minimum SHA256 compressions to verify a stateful signature occurs at the highest leaf."""

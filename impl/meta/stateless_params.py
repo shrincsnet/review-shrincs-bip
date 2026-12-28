@@ -125,6 +125,8 @@ class StatelessParameterSet:
       raise ValueError("h and d must be positive")
     if self.h % self.d != 0:
       raise ValueError("d must divide h")
+    if self.tsec != 128:
+      raise ValueError("only tsec=128 is supported by these parameter calculations")
 
   def sigma(self):
     return compute_sigma(2**self.h, self.a, self.k, self.qs, self.tsec)
@@ -141,11 +143,14 @@ class StatelessParameterSet:
     pad_bits = chains * self.log_w - SHRINCS_SECURITY_BITS
     return 2**self.log_w - 2**pad_bits
 
-  def _metrics(self):
+  def _metrics(self, msg_len: int = 32, ctx_len: int = 0):
     """
-    Computes and caches every stateless performance metric for this parameter set.
+    Computes and caches every stateless performance metric for this parameter set,
+    for a message of `msg_len` bytes and a context string of `ctx_len` bytes.
     """
-    cache = self.__dict__.get("_metrics_cache")
+    caches = self.__dict__.setdefault("_metrics_cache", {})
+    key = (msg_len, ctx_len)
+    cache = caches.get(key)
     if cache is not None:
       return cache
 
@@ -195,12 +200,20 @@ class StatelessParameterSet:
     sphx_sig_size = 16 + fors_sig_size + hypertree_sig_size
     sl_sig_size = 1 + sphx_sig_size # indicator byte
 
-    # 2 bytes SLH-DSA context, 16 byte complementary root, 32 byte actual message.
-    ctx_msg_size = 2 + 16 + 32
+    # 2 bytes SLH-DSA context header, the context string, 16 byte complementary root,
+    # and the actual message.
+    ctx_msg_size = 2 + ctx_len + 16 + msg_len
+
+    # H_msg_sl: inner hashes R, pk_seed, root and the above; outer hashes
+    # R, pk_seed, the 32-byte inner digest and zeros(4).
+    h_msg_verify = (
+      sha256_compressions(16 + 16 + 16 + ctx_msg_size)
+      + sha256_compressions(16 + 16 + 32 + 4)
+    )
 
     sign_avg = round(
       + sha256_compressions(16 + 16 + 16 + ctx_msg_size)     # H_msg_sl inner
-      + sha256_compressions(16 + 16 + 32)                    # H_msg_sl outer
+      + sha256_compressions(16 + 16 + 32 + 4)                # H_msg_sl outer
       + sha256_compressions(16 + ctx_msg_size)               # PRF_msg_sl HMAC inner
       + sha256_compressions(32)                              # PRF_msg_sl HMAC outer
       + self.k * fors_tree_gen                               # FORS trees
@@ -212,11 +225,11 @@ class StatelessParameterSet:
     # Generating the stateless root tree of 2**xmss_height XMSS leaves.
     keygen = 2**xmss_height * wots_keygen + 2**xmss_height - 1
 
-    verify_min = 4 + fors_verify + self.d * xmss_verify_min
-    verify_max = 4 + fors_verify + self.d * xmss_verify_max
-    verify_avg = 4 + fors_verify + self.d * xmss_verify_avg
+    verify_min = h_msg_verify + fors_verify + self.d * xmss_verify_min
+    verify_max = h_msg_verify + fors_verify + self.d * xmss_verify_max
+    verify_avg = h_msg_verify + fors_verify + self.d * xmss_verify_avg
 
-    self.__dict__["_metrics_cache"] = cache = {
+    caches[key] = cache = {
       "sign_avg": sign_avg,
       "verify_min": verify_min,
       "verify_max": verify_max,
@@ -227,21 +240,21 @@ class StatelessParameterSet:
     }
     return cache
 
-  def sign_compressions_avg(self):
+  def sign_compressions_avg(self, msg_len: int = 32, ctx_len: int = 0):
     """The average number of SHA256 compressions needed for signing."""
-    return self._metrics()["sign_avg"]
+    return self._metrics(msg_len, ctx_len)["sign_avg"]
 
-  def verify_compressions_min(self):
+  def verify_compressions_min(self, msg_len: int = 32, ctx_len: int = 0):
     """The minimum number of SHA256 compressions needed for signature verification."""
-    return self._metrics()["verify_min"]
+    return self._metrics(msg_len, ctx_len)["verify_min"]
 
-  def verify_compressions_max(self):
+  def verify_compressions_max(self, msg_len: int = 32, ctx_len: int = 0):
     """The maximum number of SHA256 compressions needed for signature verification."""
-    return self._metrics()["verify_max"]
+    return self._metrics(msg_len, ctx_len)["verify_max"]
 
-  def verify_compressions_avg(self):
+  def verify_compressions_avg(self, msg_len: int = 32, ctx_len: int = 0):
     """The average number of SHA256 compressions needed for signature verification."""
-    return self._metrics()["verify_avg"]
+    return self._metrics(msg_len, ctx_len)["verify_avg"]
 
   def keygen_compressions(self):
     """The number of SHA256 compressions needed for keygen."""
