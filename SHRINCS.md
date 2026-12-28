@@ -39,6 +39,8 @@ SHRINCS therefore offers signers a compact stateful signing path at the cost of 
 This path allows SHRINCS to leverage the fact that a key pair in Bitcoin is typically used only a few times.
 As a result, stateful SHRINCS signatures can be many times smaller than those of standardized hash-based signature schemes.
 The minimum combined size of a SHRINCS public key and stateful signature is roughly <!-- CONST START SLH_DSA_128S_SIZE_RATIO -->13.23<!-- CONST END SLH_DSA_128S_SIZE_RATIO -->x smaller than that of SLH-DSA-SHA2-128s[^slhdsa] and <!-- CONST START ML_DSA_SIZE_RATIO -->6.26<!-- CONST END ML_DSA_SIZE_RATIO -->x smaller than that of the lattice-based ML-DSA-44 scheme (which targets NIST security category 2, whereas SHRINCS targets category 1).
+The ML-DSA-44 baseline is its 1,312-byte public key plus a 2,420-byte signature (3,732 bytes in total), and the SLH-DSA-SHA2-128s baseline is its 32-byte public key plus a 7,856-byte signature (7,888 bytes in total).
+The SHRINCS figure is the 48-byte public key plus the smallest stateful signature.
 
 
 ## Overview
@@ -186,7 +188,7 @@ Reducing the signature budget reduces the stateless signature size from 7,856 by
 The stateless parameter set also requires <!-- CONST START SHRINCS_SL_SIGN_COMPRESSIONS_REDUCTION_PERCENT -->23<!-- CONST END SHRINCS_SL_SIGN_COMPRESSIONS_REDUCTION_PERCENT -->% fewer SHA-256 compressions for average-case signing and <!-- CONST START SHRINCS_SL_VERIFY_COMPRESSIONS_REDUCTION_PERCENT -->28<!-- CONST END SHRINCS_SL_VERIFY_COMPRESSIONS_REDUCTION_PERCENT -->% fewer for worst-case verification than SLH-DSA-SHA2-128s.
 
 The 2<sup>40</sup> signature budget remains far beyond what could be exercised on-chain.
-With Bitcoin's current 4 MB block size limit, 200 years of blocks would consume approximately <!-- CONST START SHRINCS_SL_SIGNATURE_BUDGET_USED_200_YEARS_PERCENT -->0.66<!-- CONST END SHRINCS_SL_SIGNATURE_BUDGET_USED_200_YEARS_PERCENT -->% of a key's signature budget if all block space were used for stateless SHRINCS signatures under that public key.
+With Bitcoin's current 4 MB block size limit, and assuming 144 blocks per day and 365 days per year, 200 years of blocks would consume approximately <!-- CONST START SHRINCS_SL_SIGNATURE_BUDGET_USED_200_YEARS_PERCENT -->0.66<!-- CONST END SHRINCS_SL_SIGNATURE_BUDGET_USED_200_YEARS_PERCENT -->% of a key's signature budget if all block space were used for stateless SHRINCS signatures under that public key.
 
 The 2<sup>40</sup> signature budget is not reduced further for two reasons.
 
