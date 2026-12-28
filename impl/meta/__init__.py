@@ -28,6 +28,10 @@ SLH_DSA_SHA2_128s = StatelessParameterSet(h=63, d=7, a=12, k=14, log_w=4, qs=2**
 SLH_DSA_128S_SIGNATURE_SIZE = SLH_DSA_SHA2_128s.signature_size() - 1
 
 # Signature/key size ratios.
+# Baselines: SLH-DSA-SHA2-128s is a 32-byte public key plus its signature
+# (7,856 bytes). ML-DSA-44 is a 1,312-byte public key plus a 2,420-byte
+# signature. SHRINCS is the 48-byte public key plus the smallest stateful
+# signature.
 SHRINCS_MIN_KEY_PLUS_SIG_SIZE = SHRINCS_SF_SIGNATURE_SIZE_MIN + 48
 SLH_DSA_128S_SIZE_RATIO = round((SLH_DSA_128S_SIGNATURE_SIZE+32) / SHRINCS_MIN_KEY_PLUS_SIG_SIZE, 2)
 ML_DSA_SIZE_RATIO = round((2420+1312) / SHRINCS_MIN_KEY_PLUS_SIG_SIZE, 2)
