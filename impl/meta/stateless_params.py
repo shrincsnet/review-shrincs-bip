@@ -94,19 +94,38 @@ sigma_context = Context(prec=int(log10(2**768)) + 1)
 # Cached: sigma depends only on (leaves, a, k, sigs), so a search that sweeps d
 # and log_w over the same (h, a, k) would otherwise recompute the same expensive
 # value per candidate.
+def _decimal_pow(base, exp):
+  """`base**exp`, defined as 1 when `exp == 0` (Decimal(0)**0 raises)."""
+  if exp == 0:
+    return Decimal(1)
+  return base**exp
+
+def _sigma_precision(k, sigs, tsec):
+  """
+  Decimal digits needed by compute_sigma. The binomial terms grow like 2**k,
+  raising to the power `sigs` amplifies base rounding error by about `sigs`,
+  and we want the result accurate well below 2**-tsec.
+  """
+  bits = k + max(tsec, 0) + max(sigs, 1).bit_length() + 128
+  return max(sigma_context.prec, int(bits * log10(2)) + 10)
+
 @lru_cache(maxsize=1 << 16)
 def compute_sigma(leaves, a, k, sigs, tsec):
-  with localcontext(sigma_context):
+  with localcontext(Context(prec=_sigma_precision(k, sigs, tsec))):
     q = Decimal(1) / Decimal(2)**a
     one = Decimal(1)
     sigma = Decimal(0)
     for j in range(k + 1):
-      t = (one - q)**j
-      pgf = (one - (one - t) / Decimal(leaves))**sigs
+      t = one if j == 0 else (one - q)**j
+      pgf = _decimal_pow(one - (one - t) / Decimal(leaves), sigs)
       sigma += comb(k, j) * ((-1)**j) * pgf
 
-    # Below the precision floor this sum leaves cancellation residue,
-    # which can be negative.
+    # The working precision keeps the cancellation error far below this
+    # tolerance, so a clearly negative sum means something went wrong.
+    tolerance = Decimal(2)**-(max(tsec, 0) + 64)
+    if sigma < -tolerance:
+      raise ArithmeticError(
+        f"compute_sigma lost precision (sum={sigma}) for k={k}, sigs={sigs}")
     return max(sigma, Decimal(0))
 
 
@@ -266,13 +285,22 @@ class StatelessParameterSet:
 
 # Pr[exactly r sigs hit the leaf targeted by this forgery attempt]
 def qhitprob(leaves, qs, r):
+  if leaves == 1:
+    # Every signature hits the only leaf; avoids Decimal(0)**0.
+    return Decimal(1) if r == qs else Decimal(0)
   p = 1 / Decimal(leaves)
   return comb(qs, r) * p**r * (1 - p)**(qs - r)
 
 # Pr[FORS forgery given that exactly r sigs hit the leaf] = (1-(1-1/(2^a))^r)^k
 def forgeryprob(a, r, k):
-  if k == 1: return 1 - (1 - 1 / Decimal(2**a))**r
-  return forgeryprob(a, r, 1) * forgeryprob(a, r, k-1)
+  if k < 0:
+    raise ValueError("k must be non-negative")
+  if k == 0:
+    return Decimal(1)
+  if r == 0:
+    return Decimal(0)
+  p = 1 - (1 - 1 / Decimal(2**a))**r
+  return p**k
 
 def sigmalimit(tsec):
   return 1 / Decimal(2**tsec)
