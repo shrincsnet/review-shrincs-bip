@@ -5,9 +5,16 @@ import csv
 import os
 from os import path
 
+# The .fp fingerprints are SHA-256 hashes over the raw CSV bytes, so the line
+# terminator is part of the format. We use CRLF (the csv module's default) and
+# set it explicitly so the choice is visible and does not depend on defaults.
+CSV_LINE_TERMINATOR = '\r\n'
+
 def write_file_fingerprint(fpath: str):
   """
   Write the SHA256 hash of a file to `fpath + '.fp'`.
+  The hash covers the raw file bytes; for the vector CSVs that means rows end
+  with CRLF (see vectors/README.md). The .fp file itself ends with a single LF.
   Warning: reads the entire file into memory.
   """
   with open(fpath, 'rb') as fh:
@@ -47,7 +54,7 @@ def generate_keygen_vectors() -> None:
 
   vec_path = path.join('vectors', 'keygen.csv')
   with open(vec_path, 'w', encoding='utf-8', newline='') as fh:
-    w = csv.writer(fh)
+    w = csv.writer(fh, lineterminator=CSV_LINE_TERMINATOR)
     w.writerow(['seed', 'structure', 'seckey', 'pubkey'])
     w.writerows(rows)
   write_file_fingerprint(vec_path)
@@ -195,7 +202,7 @@ def generate_signatures_valid_test_vectors() -> None:
 
   vec_path = path.join('vectors', 'signatures_valid.csv')
   with open(vec_path, 'w', encoding='utf-8', newline='') as fh:
-    w = csv.writer(fh)
+    w = csv.writer(fh, lineterminator=CSV_LINE_TERMINATOR)
     w.writerow(['seckey', 'pubkey', 'message', 'ctx', 'opt_rand', 'state_ctr', 'signature'])
     w.writerows(rows)
   write_file_fingerprint(vec_path)
