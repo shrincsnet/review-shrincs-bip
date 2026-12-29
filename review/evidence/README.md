@@ -1,13 +1,7 @@
 # Review evidence bundle
 
-Source: `SHRINCS/shrincs-bip` · Pinned commit: `aba7b302fbd9` · Generated: `2026-12-29T01:06:55.574Z`
+Source: `SHRINCS/shrincs-bip` · Pinned commit: `aba7b302fbd9` · Generated: `2026-12-29T07:09:42.624Z`
 
 | Proposal | Changes | Evidence | Reproduction | Validation |
 | --- | --- | --- | --- | --- |
-| Document that P2TR key-path and sibling 0xc0 leaves bypass post-quantum protection of a 0xc2 leaf | [changes](<./document-0xc2-ecdlp-spend-paths/changes.md>) | [evidence](<./document-0xc2-ecdlp-spend-paths/evidence.md>) | [reproduction](<./document-0xc2-ecdlp-spend-paths/reproduction.md>) | [validation](<./document-0xc2-ecdlp-spend-paths/validation.md>) |
-| Add missing input validation to the notes' Python and C++ reference tools | [changes](<./harden-notes-reference-scripts/changes.md>) | [evidence](<./harden-notes-reference-scripts/evidence.md>) | [reproduction](<./harden-notes-reference-scripts/reproduction.md>) | [validation](<./harden-notes-reference-scripts/validation.md>) |
-| Add verify.csv rows that change only the stateful indicator byte | [changes](<./add-stateful-indicator-mutation-vector/changes.md>) | [evidence](<./add-stateful-indicator-mutation-vector/evidence.md>) | [reproduction](<./add-stateful-indicator-mutation-vector/reproduction.md>) | [validation](<./add-stateful-indicator-mutation-vector/validation.md>) |
-| Document or normalize CSV line endings for vector fingerprints | [changes](<./document-vector-csv-line-endings/changes.md>) | [evidence](<./document-vector-csv-line-endings/evidence.md>) | [reproduction](<./document-vector-csv-line-endings/reproduction.md>) | [validation](<./document-vector-csv-line-endings/validation.md>) |
-| Add edge-case rows to the valid signature test vectors | [changes](<./expand-signature-vector-coverage/changes.md>) | [evidence](<./expand-signature-vector-coverage/evidence.md>) | [reproduction](<./expand-signature-vector-coverage/reproduction.md>) | [validation](<./expand-signature-vector-coverage/validation.md>) |
-| Extend the R1 signature and keygen vectors to cover index widths, the last counter and WOTS-TW checksums | [changes](<./extend-r1-signature-vector-coverage/changes.md>) | [evidence](<./extend-r1-signature-vector-coverage/evidence.md>) | [reproduction](<./extend-r1-signature-vector-coverage/reproduction.md>) | [validation](<./extend-r1-signature-vector-coverage/validation.md>) |
-| Align the reference implementation's cost model, comments and error boundaries with the spec | [changes](<./fix-cost-model-comments-and-boundaries/changes.md>) | [evidence](<./fix-cost-model-comments-and-boundaries/evidence.md>) | [reproduction](<./fix-cost-model-comments-and-boundaries/reproduction.md>) | [validation](<./fix-cost-model-comments-and-boundaries/validation.md>) |
+| Fix argument order and None handling in the notes' shrincs_sf_leaf_select | [changes](<./fix-notes-sf-leaf-select-order/changes.md>) | [evidence](<./fix-notes-sf-leaf-select-order/evidence.md>) | [reproduction](<./fix-notes-sf-leaf-select-order/reproduction.md>) | [validation](<./fix-notes-sf-leaf-select-order/validation.md>) |
