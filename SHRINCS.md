@@ -34,6 +34,11 @@ Signature schemes from other post-quantum families also rely on hash-function se
 Bitcoin outputs may remain unspent for long periods, making conservative cryptographic assumptions particularly valuable.
 This conservatism gives hash-based signature schemes like SHRINCS a distinct place in the cryptographic design space, even when schemes from other families offer better size or performance.
 
+SHRINCS protects an output only if every way of spending that output is post-quantum secure. Placing a SHRINCS public key in a script does not by itself achieve this:
+
+- Under P2TR, the output key is an elliptic-curve key, and a key-path spend needs only a BIP 340 signature. An adversary who can solve the elliptic-curve discrete logarithm problem can spend the output without using the SHRINCS leaf. Where post-quantum security is intended, use an unspendable internal key (for example, a provably NUMS point) or an output type that has no elliptic-curve key path.
+- A Schnorr (BIP 342) leaf in the same script tree is likewise an elliptic-curve spend path, in any output type, including script-only ones. An adversary who knows that leaf can forge a spend through it. Allowing SHRINCS and Schnorr leaves to coexist in one tree (for example, without signature replay between them) does not remove this exposure.
+
 Signature size is particularly important in Bitcoin because signatures consume scarce block space.
 SHRINCS therefore offers signers a compact stateful signing path at the cost of additional implementation complexity.
 This path allows SHRINCS to leverage the fact that a key pair in Bitcoin is typically used only a few times.
