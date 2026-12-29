@@ -45,6 +45,11 @@ class StatefulParameterSet:
     """
     Returns log2(Pr[sum(WOTS indices) != target]**tries).
     Computes the probability of WOTS+C grinding failure after `tries` grinding loops.
+
+    For 32 uniform 4-bit digits (valid sums 0..480, symmetric around 240), the
+    single-try failure probability rounds to exactly 1.0 in floating point for
+    targets 0..49 and 431..480, and for every out-of-range target (no valid
+    messages). Targets 50..430 give a finite result.
     Logic taken from https://gist.github.com/conduition/c19f00d9420eee009c9f33d9cd991bd6
     """
     # The number of invalid combinations (i.e. # of possible combos minus # of valid combos)
@@ -89,7 +94,13 @@ class StatefulParameterSet:
     return self.target_sum_fail_probability_log2(self.constant_sum(), tries)
 
   def expected_grinding_attempts(self) -> float:
-    """Expected number of WOTS+C grinding attempts per accepted message."""
+    """
+    Expected number of WOTS+C grinding attempts per accepted message.
+
+    Raises ZeroDivisionError when the single-try failure probability rounds to
+    1.0. With 32 uniform 4-bit digits that is the case for targets 0..49 and
+    431..480 (within valid sums 0..480) and for all out-of-range targets.
+    """
     return 1 / (1 - 2**self.grind_fail_probability_log2(1))
 
   def signature_size(self, depth: int) -> int:
@@ -133,8 +144,8 @@ class StatefulParameterSet:
       + sha256_compressions(16 + 9 + ctx_msg_size) # PRF_msg_sf HMAC inner
       + sha256_compressions(32)                    # PRF_msg_sf HMAC outer
       + self.expected_grinding_attempts()          # grinding
-      + self.constant_sum()                        # WOTS+C checksum chains
-      + self.chain_count()                         # WOTS+C message chains
+      + self.constant_sum()                        # WOTS+C hash-chain iterations
+      + self.chain_count()                         # WOTS+C chain-start PRF calls
       + depth * self.wots_keygen_cost()            # regenerating other leaves
       + depth * (depth - 1) / (2 * (depth + 1))    # merkle nodes (averaged over all leaves)
     )
@@ -153,8 +164,8 @@ class StatefulParameterSet:
       + sha256_compressions(16 + 9 + ctx_msg_size) # PRF_msg_sf HMAC inner
       + sha256_compressions(32)                    # PRF_msg_sf HMAC outer
       + self.expected_grinding_attempts()          # grinding
-      + self.constant_sum()                        # WOTS+C checksum chains
-      + self.chain_count()                         # WOTS+C message chains
+      + self.constant_sum()                        # WOTS+C hash-chain iterations
+      + self.chain_count()                         # WOTS+C chain-start PRF calls
       + (2**depth - 1) * self.wots_keygen_cost()   # regenerating other leaves
       + 2**depth - 1 - depth                       # merkle nodes
     )
