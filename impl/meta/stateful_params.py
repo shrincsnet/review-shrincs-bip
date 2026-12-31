@@ -33,6 +33,11 @@ class StatefulParameterSet:
     # The number of padding (low order) bits in the trailing index.
     pad_bits = self.log_w - self.trail_bits()
 
+    # With no padding bits, the trailing index is a full digit like the others, so the
+    # whole sum is a single coefficient of (1 + x + ... + x^(w-1))^chain_count.
+    if pad_bits == 0:
+      return num_messages_sum(w, self.chain_count(), target)
+
     # For each possible trailing index `v` in `[0, 1 << pad_bits, 2 << pad_bits, ...]`,
     # count the number of combinations of the first `chains - 1` indices that sum to
     # `target - v`. This gives the total number of valid index sets whose sum is `target`.
