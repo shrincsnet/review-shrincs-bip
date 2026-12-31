@@ -1,5 +1,11 @@
 from math import comb
 
+
+def _require_int(name: str, value) -> None:
+  """Raise TypeError unless `value` is an exact int (bools and floats are rejected)."""
+  if type(value) is not int:
+    raise TypeError(f"{name} must be an int, got {type(value).__name__}")
+
 # Shared helpers used by both the stateless and stateful parameter models.
 
 def num_messages_sum(w: int, l1: int, p: int) -> int:
@@ -12,6 +18,9 @@ def num_messages_sum(w: int, l1: int, p: int) -> int:
   The distribution is symmetric around l1*(w-1)/2, so sums over the
   upper half of the range are mirrored down to the cheaper lower-half terms.
   """
+  _require_int("w", w)
+  _require_int("l1", l1)
+  _require_int("p", p)
   maxsum = l1 * (w - 1)
   if 2 * p > maxsum:
     p = maxsum - p
@@ -20,4 +29,7 @@ def num_messages_sum(w: int, l1: int, p: int) -> int:
 
 def sha256_compressions(size: int) -> int:
   """Compute the number of SHA256 compressions needed to hash a given size preimage."""
+  _require_int("size", size)
+  if size < 0:
+    raise ValueError("size must be non-negative")
   return size // 64 + (1 if (size % 64) < 56 else 2)
