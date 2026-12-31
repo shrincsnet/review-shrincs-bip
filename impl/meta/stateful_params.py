@@ -9,6 +9,12 @@ from .common import num_messages_sum, sha256_compressions
 class StatefulParameterSet:
   log_w: int  # WOTS_C_CHAIN_BITS
 
+  def __post_init__(self):
+    if type(self.log_w) is not int:
+      raise TypeError(f"log_w must be an int, got {type(self.log_w).__name__}")
+    if not 1 <= self.log_w <= SHRINCS_SECURITY_BITS:
+      raise ValueError(f"log_w must be in [1, {SHRINCS_SECURITY_BITS}]")
+
   def __str__(self):
     return f"w={2**self.log_w} len={self.chain_count()}"
 

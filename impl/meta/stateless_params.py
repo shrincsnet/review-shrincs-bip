@@ -8,9 +8,17 @@ from ..shrincs import ceildiv, base_2b, SHRINCS_SECURITY_BITS
 from .common import num_messages_sum, sha256_compressions
 
 
-@lru_cache(maxsize=None)
+def _check_log_w(log_w) -> None:
+  """Require `log_w` to be an exact positive int (bools and floats are rejected)."""
+  if type(log_w) is not int:
+    raise TypeError(f"log_w must be an int, got {type(log_w).__name__}")
+  if log_w < 1:
+    raise ValueError("log_w must be positive")
+
+@lru_cache(maxsize=None, typed=True)
 def wots_tw_chain_counts(log_w: int) -> tuple[int, int, int]:
   """Returns (count1, count2, checksum_max) for a WOTS-TW message of 128 bits."""
+  _check_log_w(log_w)
   count1 = ceildiv(128, log_w)
   checksum_max = count1 * (2**log_w - 1)
   count2 = ceildiv(checksum_max.bit_length(), log_w)
@@ -29,7 +37,7 @@ def wots_tw_message_to_indexes(message: bytes, log_w: int) -> list[int]:
 # Cached: the metric formulas ask for the two extreme messages (all-0xFF and
 # all-0x00) once per evaluated parameter set, and only the chain width changes
 # between sets.
-@lru_cache(maxsize=256)
+@lru_cache(maxsize=256, typed=True)
 def wots_tw_chain_costs(message: bytes, log_w: int) -> int:
   """The WOTS-TW chain iterations needed to verify a signature over `message`."""
   return sum((2**log_w - i - 1 for i in wots_tw_message_to_indexes(message, log_w)))
@@ -42,12 +50,13 @@ def encode_checksum(checksum: int, w: int, count2: int) -> list[int]:
     checksum //= w
   return checksum_indexes
 
-@lru_cache(maxsize=None)
+@lru_cache(maxsize=None, typed=True)
 def wots_tw_checksum_index_avg(log_w: int, l1: int, l2: int) -> float:
   """
   Average WOTS-TW checksum index for uniformly random 128-bit messages.
   Cached, but expensive to compute for `log_w > 10`.
   """
+  _check_log_w(log_w)
   w = 2**log_w
   trail_bits = SHRINCS_SECURITY_BITS - (l1 - 1) * log_w
   pad_bits = log_w - trail_bits
@@ -96,6 +105,8 @@ sigma_context = Context(prec=int(log10(2**768)) + 1)
 # value per candidate.
 @lru_cache(maxsize=1 << 16)
 def compute_sigma(leaves, a, k, sigs, tsec):
+  if type(leaves) is not int or leaves <= 0:
+    raise ValueError("leaves must be a positive integer")
   with localcontext(sigma_context):
     q = Decimal(1) / Decimal(2)**a
     one = Decimal(1)
@@ -266,6 +277,10 @@ class StatelessParameterSet:
 
 # Pr[exactly r sigs hit the leaf targeted by this forgery attempt]
 def qhitprob(leaves, qs, r):
+  if type(leaves) is not int or leaves <= 0:
+    raise ValueError("leaves must be a positive integer")
+  if qs < 0 or r < 0 or r > qs:
+    raise ValueError("require 0 <= r <= qs")
   p = 1 / Decimal(leaves)
   return comb(qs, r) * p**r * (1 - p)**(qs - r)
 
