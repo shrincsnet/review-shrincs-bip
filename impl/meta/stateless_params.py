@@ -52,6 +52,13 @@ def wots_tw_checksum_index_avg(log_w: int, l1: int, l2: int) -> float:
   trail_bits = SHRINCS_SECURITY_BITS - (l1 - 1) * log_w
   pad_bits = log_w - trail_bits
 
+  if l1 == 1 and l2 == 1:
+    # A single message chain holds all 128 bits as i << pad_bits for uniform i
+    # in [0, 2**128), and the checksum is w - 1 - index. The average follows
+    # directly, without enumerating a table of 2**log_w entries.
+    total_index_sum = (2**SHRINCS_SECURITY_BITS - 1) * 2**pad_bits
+    return (2 * (w - 1) - total_index_sum) / 2 / l2
+
   # Count the number of ways the first `l1 - 1` indices can sum to `s`.
   base_counts = [
     num_messages_sum(w, l1 - 1, s)
@@ -121,6 +128,9 @@ class StatelessParameterSet:
   tsec: int  # Security level
 
   def __post_init__(self):
+    for name in ("h", "d", "a", "k", "log_w", "qs", "tsec"):
+      if type(getattr(self, name)) is not int:
+        raise ValueError(f"{name} must be an int")
     if self.h <= 0 or self.d <= 0:
       raise ValueError("h and d must be positive")
     if self.h % self.d != 0:
