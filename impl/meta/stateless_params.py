@@ -1,4 +1,4 @@
-from decimal import Context, Decimal, localcontext
+from decimal import Context, Decimal, localcontext, getcontext, MIN_EMIN, MAX_EMAX
 from math import log10, comb
 from functools import lru_cache
 from collections.abc import Hashable
@@ -265,14 +265,30 @@ class StatelessParameterSet:
 # Logic originally from https://sphincs.org/data/spx_parameter_exploration.sage
 
 # Pr[exactly r sigs hit the leaf targeted by this forgery attempt]
+def _wide_range_context(prec=None):
+  """
+  A copy of the current Decimal context with the exponent range opened up as
+  far as possible, so very small probabilities do not underflow to zero.
+  Optionally overrides the precision.
+  """
+  ctx = getcontext().copy()
+  ctx.Emin = MIN_EMIN
+  ctx.Emax = MAX_EMAX
+  if prec is not None:
+    ctx.prec = prec
+  return ctx
+
 def qhitprob(leaves, qs, r):
-  p = 1 / Decimal(leaves)
-  return comb(qs, r) * p**r * (1 - p)**(qs - r)
+  with localcontext(_wide_range_context()):
+    p = 1 / Decimal(leaves)
+    return comb(qs, r) * p**r * (1 - p)**(qs - r)
 
 # Pr[FORS forgery given that exactly r sigs hit the leaf] = (1-(1-1/(2^a))^r)^k
 def forgeryprob(a, r, k):
-  if k == 1: return 1 - (1 - 1 / Decimal(2**a))**r
-  return forgeryprob(a, r, 1) * forgeryprob(a, r, k-1)
+  # Use the same wide precision as compute_sigma, otherwise 1 - 1/2**a rounds
+  # to exactly 1 for a >= 95 and the result collapses to zero.
+  with localcontext(_wide_range_context(sigma_context.prec)):
+    return (1 - (1 - 1 / Decimal(2**a))**r)**k
 
 def sigmalimit(tsec):
   return 1 / Decimal(2**tsec)
@@ -281,11 +297,12 @@ def donelimit(tsec):
   return 1 - sigmalimit(tsec) / Decimal(2**20)
 
 def compute_sigma_bhk19(leaves, a, k, sigs, tsec):
-  sigma = 0
-  done = qhitprob(leaves, sigs, 0)
-  for r in range(1, sigs):
-    t = qhitprob(leaves, sigs, r)
-    sigma += t * forgeryprob(a, r, k)
-    done += t
-    if done >= donelimit(tsec): break
-  return sigma
+  with localcontext(_wide_range_context()):
+    sigma = 0
+    done = qhitprob(leaves, sigs, 0)
+    for r in range(1, sigs):
+      t = qhitprob(leaves, sigs, r)
+      sigma += t * forgeryprob(a, r, k)
+      done += t
+      if done >= donelimit(tsec): break
+    return sigma
