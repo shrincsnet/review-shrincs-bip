@@ -12,6 +12,9 @@ def num_messages_sum(w: int, l1: int, p: int) -> int:
   The distribution is symmetric around l1*(w-1)/2, so sums over the
   upper half of the range are mirrored down to the cheaper lower-half terms.
   """
+  if l1 == 0:
+    # The empty product is 1, whose only coefficient is x^0.
+    return 1 if p == 0 else 0
   maxsum = l1 * (w - 1)
   if 2 * p > maxsum:
     p = maxsum - p
