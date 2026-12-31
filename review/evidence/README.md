@@ -1,7 +1,12 @@
 # Review evidence bundle
 
-Source: `SHRINCS/shrincs-bip` · Pinned commit: `aba7b302fbd9` · Generated: `2026-12-31T00:41:08.361Z`
+Source: `SHRINCS/shrincs-bip` · Pinned commit: `aba7b302fbd9` · Generated: `2026-12-31T19:14:58.195Z`
 
 | Proposal | Changes | Evidence | Reproduction | Validation |
 | --- | --- | --- | --- | --- |
-| Fix stateless parameter validation and metrics for large log_w | [changes](<./harden-stateless-params-metrics/changes.md>) | [evidence](<./harden-stateless-params-metrics/evidence.md>) | [reproduction](<./harden-stateless-params-metrics/reproduction.md>) | [validation](<./harden-stateless-params-metrics/validation.md>) |
+| Fix count_target_sum_messages hang and ValueError when log_w divides 128 | [changes](<./fix-target-sum-message-count/changes.md>) | [evidence](<./fix-target-sum-message-count/evidence.md>) | [reproduction](<./fix-target-sum-message-count/reproduction.md>) | [validation](<./fix-target-sum-message-count/validation.md>) |
+| Fix Decimal precision and underflow in forgeryprob and qhitprob | [changes](<./meta-decimal-precision-fixes/changes.md>) | [evidence](<./meta-decimal-precision-fixes/evidence.md>) | [reproduction](<./meta-decimal-precision-fixes/reproduction.md>) | [validation](<./meta-decimal-precision-fixes/validation.md>) |
+| Reject invalid argument types and ranges in the parameter-analysis helpers and public-key extraction | [changes](<./meta-input-validation/changes.md>) | [evidence](<./meta-input-validation/evidence.md>) | [reproduction](<./meta-input-validation/reproduction.md>) | [validation](<./meta-input-validation/validation.md>) |
+| Add unit tests pinning xmss_node tree_address and fors_sign index mapping | [changes](<./shrincs-reference-unit-tests/changes.md>) | [evidence](<./shrincs-reference-unit-tests/evidence.md>) | [reproduction](<./shrincs-reference-unit-tests/reproduction.md>) | [validation](<./shrincs-reference-unit-tests/validation.md>) |
+| Clarify storage, encryption and rollback wording in the state management guide | [changes](<./state-guide-clarify-storage-requirements/changes.md>) | [evidence](<./state-guide-clarify-storage-requirements/evidence.md>) | [reproduction](<./state-guide-clarify-storage-requirements/reproduction.md>) | [validation](<./state-guide-clarify-storage-requirements/validation.md>) |
+| Add Wayscript test vectors for mixed-input annex hashing and same-length signature splits | [changes](<./wayscript-annex-and-offset-vectors/changes.md>) | [evidence](<./wayscript-annex-and-offset-vectors/evidence.md>) | [reproduction](<./wayscript-annex-and-offset-vectors/reproduction.md>) | [validation](<./wayscript-annex-and-offset-vectors/validation.md>) |
