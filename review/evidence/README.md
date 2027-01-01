@@ -1,7 +1,7 @@
 # Review evidence bundle
 
-Source: `SHRINCS/shrincs-bip` · Pinned commit: `aba7b302fbd9` · Generated: `2027-01-01T06:48:43.355Z`
+Source: `SHRINCS/shrincs-bip` · Pinned commit: `aba7b302fbd9` · Generated: `2027-01-01T18:53:43.032Z`
 
 | Proposal | Changes | Evidence | Reproduction | Validation |
 | --- | --- | --- | --- | --- |
-| Document genesis records and key-index binding in state.md | [changes](<./state-doc-genesis-and-block-binding/changes.md>) | [evidence](<./state-doc-genesis-and-block-binding/evidence.md>) | [reproduction](<./state-doc-genesis-and-block-binding/reproduction.md>) | [validation](<./state-doc-genesis-and-block-binding/validation.md>) |
+| Add nLockTime boundary test vectors for the 0x82 signature message | [changes](<./wayscript-locktime-test-vectors/changes.md>) | [evidence](<./wayscript-locktime-test-vectors/evidence.md>) | [reproduction](<./wayscript-locktime-test-vectors/reproduction.md>) | [validation](<./wayscript-locktime-test-vectors/validation.md>) |
